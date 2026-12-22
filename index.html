@@ -1,0 +1,3224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Ôn tập Công nghệ 11 - Học kì I: Cơ khí chế tạo</title>
+  <!-- Tải Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Phông chữ Inter sắc nét, dễ đọc trên điện thoại -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Cấu hình phông chữ mặc định và mượt mà khi cuộn trên mobile */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+
+    /* Ẩn thanh cuộn ngang cho thanh chọn bài nhưng vẫn vuốt mượt trên điện thoại */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Định dạng phân số Toán - Vật Lí gọn đẹp */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-size: 0.88em;
+      line-height: 1.05;
+    }
+    .frac-num {
+      border-bottom: 1.25px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .frac-den {
+      padding: 1px 3px 0;
+    }
+
+    /* Kiểu chữ công thức nổi bật */
+    .math-inline {
+      font-weight: 600;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+
+    /* Hiệu ứng xuất hiện nhẹ cho lời giải và hộp thoại */
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade {
+      animation: fadeSlide 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- PHẦN ĐẦU TRANG CỐ ĐỊNH -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 pt-3 pb-2">
+      <!-- Dòng tiêu đề & Tiến độ tổng -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm shrink-0">
+              CN11
+            </span>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">
+              Ôn tập Cuối kì I • Công nghệ 11: Cơ khí chế tạo
+            </h1>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5 truncate">
+            Công nghệ 11 • 12 bài • Có chấm điểm &amp; xem đáp án chi tiết
+          </p>
+        </div>
+
+        <!-- Nút thống kê nhanh -->
+        <div class="shrink-0 text-right">
+          <div id="overallProgressText" class="text-xs font-bold text-indigo-700">0/0 bài xong</div>
+          <div class="w-24 sm:w-28 h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+            <div id="overallProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thanh chọn từng bài (vuốt ngang mượt trên điện thoại) -->
+      <nav aria-label="Danh sách bài ôn tập" class="mt-3 -mx-4 px-4 overflow-x-auto no-scrollbar">
+        <div id="lessonTabs" class="flex items-center gap-2 pb-1.5 w-max">
+          <!-- Các nút bài học được tạo bằng JavaScript -->
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 pt-4 pb-28">
+    <!-- Thẻ giới thiệu bài học & Bảng kết quả sau khi nộp -->
+    <section id="lessonBanner" class="mb-4"></section>
+
+    <!-- Danh sách các câu hỏi hoặc thẻ lý thuyết -->
+    <section id="lessonContent" class="space-y-6"></section>
+
+    <!-- Nút chuyển nhanh bài tiếp theo -->
+    <section id="lessonNavFooter" class="mt-8 flex items-center justify-between gap-3"></section>
+  </main>
+
+  <!-- THANH CÔNG CỤ CỐ ĐỊNH PHÍA DƯỚI (TỐI ƯU THAO TÁC NGÓN TAY TRÊN MOBILE) -->
+  <footer id="bottomActionBar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_18px_rgba(15,23,42,0.06)]">
+    <div id="actionBarInner" class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <!-- Nội dung thanh nút được cập nhật động theo bài đang mở -->
+    </div>
+  </footer>
+
+  <!-- HỘP THOẠI XÁC NHẬN TÙY CHỈNH (KHÔNG DÙNG alert/confirm) -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 animate-fade">
+      <h3 id="modalTitle" class="text-base font-bold text-slate-900">Xác nhận</h3>
+      <p id="modalMessage" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button id="modalCancelBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 active:scale-95 transition">
+          Hủy
+        </button>
+        <button id="modalConfirmBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- THÔNG BÁO NHANH (TOAST) -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg animate-fade text-center max-w-[90vw]"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * HÀM HỖ TRỢ HIỂN THỊ CÔNG THỨC TOÁN - VẬT LÍ SẮC NÉT
+     * =========================================================================
+     */
+    const frac = (num, den) =>
+      `<span class="frac"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span>`;
+    const m = (txt) => `<span class="math-inline">${txt}</span>`;
+
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>\"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;'
+      }[ch]));
+    }
+
+    /**
+     * =========================================================================
+     * DỮ LIỆU ĐẦY ĐỦ CHƯƠNG 1: DAO ĐỘNG (VẬT LÍ 11 - ÔN TẬP CUỐI KÌ I)
+     * Đã rà soát toàn bộ đáp án, kí hiệu vật lí và lời giải chi tiết.
+     * Quy ước điểm theo ma trận trường:
+     * - Trắc nghiệm 4 phương án: 0,25 điểm / câu
+     * - Trắc nghiệm Đúng/Sai: 0,25 điểm / ý đúng (4 ý = 1,0 điểm / câu)
+     * - Trắc nghiệm Trả lời ngắn: 0,5 điểm / câu
+     * =========================================================================
+     */
+    const LESSONS = [
+  {
+    "id": "bai1",
+    "shortTitle": "Bài 1",
+    "title": "Bài 1: Khái quát về cơ khí chế tạo",
+    "subtitle": "Ôn tập nội dung khái quát về cơ khí chế tạo theo tài liệu PDF. Có 10 câu ABCD và 0 câu Đúng/Sai.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "cn11_q1",
+        "num": 1,
+        "q": "Ngành kĩ thuật công nghệ sử dụng các kiến thức Toán học, Vật lí và công nghệ vật liệu để thực hiện quá trình thiết kế, chế tạo, vận hành, bảo dưỡng, sửa chữa máy móc và thiết bị được gọi là",
+        "options": [
+          "kĩ thuật điện tử.",
+          "công nghệ hoá học.",
+          "cơ khí chế tạo.",
+          "công nghệ sinh học."
+        ],
+        "ans": 2,
+        "exp": "Cơ khí chế tạo là ngành kĩ thuật công nghệ nghiên cứu và thực hiện quá trình thiết kế, chế tạo, vận hành, bảo dưỡng, sửa chữa các máy móc, thiết bị phục vụ cho sản xuất và đời sống."
+      },
+      {
+        "id": "cn11_q2",
+        "num": 2,
+        "q": "Trong quy trình chế tạo cơ khí gồm 5 bước cơ bản, công việc được thực hiện đầu tiên là",
+        "options": [
+          "đọc bản vẽ chi tiết.",
+          "chế tạo phôi.",
+          "gia công các chi tiết máy.",
+          "lắp ráp sản phẩm."
+        ],
+        "ans": 0,
+        "exp": "Quy trình chế tạo cơ khí gồm 5 bước cơ bản, trong đó Bước 1 là \"Đọc bản vẽ chi tiết\" nhằm tìm hiểu chức năng làm việc và các yêu cầu kĩ thuật của chi tiết cần gia công."
+      },
+      {
+        "id": "cn11_q3",
+        "num": 3,
+        "q": "Nghề nghiệp nào sau đây thuộc nhóm công việc gia công cơ khí?",
+        "options": [
+          "Kĩ sư nghiên cứu vật liệu.",
+          "Thợ bảo dưỡng định kì.",
+          "Kĩ sư thiết kế CAD/CAM.",
+          "Thợ cắt gọt kim loại."
+        ],
+        "ans": 3,
+        "exp": "Nhóm công việc gia công cơ khí bao gồm các nghề trực tiếp cắt gọt, gia công tạo hình như thợ cắt gọt kim loại (thợ tiện, thợ phay, thợ bào,...), thợ hàn, thợ rèn dập."
+      },
+      {
+        "id": "cn11_q4",
+        "num": 4,
+        "q": "Nhóm công việc nhằm kiểm tra, chẩn đoán trạng thái kĩ thuật, ngăn ngừa sự cố và duy trì sự hoạt động ổn định của thiết bị cơ khí là",
+        "options": [
+          "thiết kế sản phẩm cơ khí.",
+          "bảo dưỡng, sửa chữa thiết bị cơ khí.",
+          "gia công tạo hình chi tiết.",
+          "lắp ráp chi tiết cơ khí."
+        ],
+        "ans": 1,
+        "exp": "Bảo dưỡng, sửa chữa thiết bị cơ khí là công việc chăm sóc, kiểm tra, chẩn đoán trạng thái kĩ thuật, xử lí sự cố nhằm duy trì hoạt động bình thường và kéo dài tuổi thọ của máy móc, thiết bị."
+      },
+      {
+        "id": "cn11_q5",
+        "num": 5,
+        "q": "Căn cứ vào cấu tạo và tính chất, vật liệu cơ khí được chia thành 3 nhóm chính gồm",
+        "options": [
+          "vật liệu kim loại và hợp kim, vật liệu phi kim loại, vật liệu mới.",
+          "vật liệu tự nhiên, vật liệu nhân tạo, vật liệu tái chế.",
+          "chất dẻo nhiệt, chất dẻo nhiệt rắn, cao su tổng hợp.",
+          "thép cacbon, gang xám, hợp kim màu."
+        ],
+        "ans": 0,
+        "exp": "Vật liệu cơ khí được phân loại thành 3 nhóm lớn: vật liệu kim loại và hợp kim, vật liệu phi kim loại, vật liệu mới."
+      },
+      {
+        "id": "cn11_q6",
+        "num": 6,
+        "q": "Khả năng của vật liệu cơ khí có thể gia công được bằng các phương pháp như đúc, hàn, rèn, dập và cắt gọt thuộc nhóm yêu cầu nào sau đây?",
+        "options": [
+          "Yêu cầu về tính kinh tế.",
+          "Yêu cầu về tính sử dụng.",
+          "Yêu cầu về tính công nghệ.",
+          "Yêu cầu về tính thẩm mĩ."
+        ],
+        "ans": 2,
+        "exp": "Yêu cầu về tính công nghệ đòi hỏi vật liệu cơ khí phải có khả năng gia công thuận lợi bằng các phương pháp đúc, hàn, gia công áp lực, tính thấm tôi, tính gia công cắt gọt."
+      },
+      {
+        "id": "cn11_q7",
+        "num": 7,
+        "q": "Trong các vật liệu kim loại, gang là hợp kim của sắt Fe và carbon C , trong đó hàm lượng carbon chiếm",
+        "options": [
+          "nhỏ hơn 2,14% .",
+          "từ 2,14% đến 4,3% .",
+          "từ 5, 0% đến 8, 5% .",
+          "lớn hơn 10% ."
+        ],
+        "ans": 1,
+        "exp": "Gang là hợp kim của sắt và carbon, trong đó hàm lượng carbon chiếm từ 2,14% đến 4,3% . Nếu hàm lượng carbon nhỏ hơn hoặc bằng 2,14% thì được phân loại là thép."
+      },
+      {
+        "id": "cn11_q8",
+        "num": 8,
+        "q": "Vật liệu kim loại màu có tính chất mềm, dễ uốn, dẫn điện và dẫn nhiệt tốt, có khối lượng riêng nhỏ và màu trắng bạc là",
+        "options": [
+          "gang xám.",
+          "thép hợp kim.",
+          "đồng thau.",
+          "nhôm."
+        ],
+        "ans": 3,
+        "exp": "Nhôm là kim loại màu có màu trắng bạc, mềm, dễ uốn, nhẹ (khối lượng riêng nhỏ), có khả năng dẫn điện, dẫn nhiệt tốt và khả năng chống ăn mòn cao trong khí quyển."
+      },
+      {
+        "id": "cn11_q9",
+        "num": 9,
+        "q": "Loại vật liệu phi kim loại có đặc tính bị chảy mềm thành chất lỏng dưới tác dụng của nhiệt độ cao, đóng rắn lại khi làm nguội và có khả năng tái chế là",
+        "options": [
+          "nhựa nhiệt dẻo.",
+          "nhựa nhiệt rắn.",
+          "cao su tự nhiên.",
+          "cao su nhân tạo."
+        ],
+        "ans": 0,
+        "exp": "Nhựa nhiệt dẻo là loại nhựa bị chảy mềm thành chất lỏng ở nhiệt độ cao và đóng rắn lại khi làm nguội, do đó dễ tạo hình và có khả năng tái sinh (tái chế) nhiều lần."
+      },
+      {
+        "id": "cn11_q10",
+        "num": 10,
+        "q": "Vật liệu phi kim loại có tính đàn hồi cao, với độ giãn dài khi kéo có thể đạt từ 700% đến 800% là",
+        "options": [
+          "nhựa PVC.",
+          "nhựa Bakelite.",
+          "cao su.",
+          "gốm kĩ thuật."
+        ],
+        "ans": 2,
+        "exp": ""
+      }
+    ],
+    "tf": [],
+    "short": []
+  },
+  {
+    "id": "bai2",
+    "shortTitle": "Bài 2",
+    "title": "Bài 2: Ngành nghề trong lĩnh vực cơ khí chế tạo",
+    "subtitle": "Ôn tập nội dung ngành nghề trong lĩnh vực cơ khí chế tạo theo tài liệu PDF. Có 10 câu ABCD và 0 câu Đúng/Sai.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "cn11_q11",
+        "num": 11,
+        "q": "Nghề nghiệp trong lĩnh vực cơ khí chế tạo rất đa dạng, gắn liền với 4 nhóm công việc chủ yếu gồm",
+        "options": [
+          "thiết kế sản phẩm cơ khí; gia công cơ khí; lắp ráp sản phẩm cơ khí; bảo dưỡng và sửa chữa thiết bị cơ khí.",
+          "nghiên cứu thị trường cơ khí; thiết kế sản phẩm; bán hàng cơ khí; thu gom phế liệu cơ khí.",
+          "khai thác quặng kim loại; luyện kim; gia công cơ khí; đóng gói sản phẩm hoàn thiện.",
+          "chế tạo phôi; gia công áp lực; nhiệt luyện kim loại; quản lí nhân sự nhà xưởng."
+        ],
+        "ans": 0,
+        "exp": "Nghề nghiệp trong lĩnh vực cơ khí chế tạo gồm 4 nhóm công việc chủ yếu: thiết kế sản phẩm cơ khí; gia công cơ khí; lắp ráp sản phẩm cơ khí; bảo dưỡng và sửa chữa thiết bị cơ khí."
+      },
+      {
+        "id": "cn11_q12",
+        "num": 12,
+        "q": "Công việc nghiên cứu, ứng dụng các kiến thức toán học, khoa học và kĩ thuật vào việc lựa chọn vật liệu, tính toán kích thước và thông số của các chi tiết máy để đảm bảo yêu cầu kinh tế – kĩ thuật được gọi là",
+        "options": [
+          "gia công cơ khí.",
+          "lắp ráp sản phẩm cơ khí.",
+          "thiết kế sản phẩm cơ khí.",
+          "bảo dưỡng thiết bị cơ khí."
+        ],
+        "ans": 2,
+        "exp": "Thiết kế sản phẩm cơ khí là việc nghiên cứu, ứng dụng kiến thức toán học, khoa học và kĩ thuật để lựa chọn vật liệu, thiết kế tính toán kích thước và thông số kĩ thuật của chi tiết máy nhằm đáp ứng yêu cầu đặt ra."
+      },
+      {
+        "id": "cn11_q13",
+        "num": 13,
+        "q": "Người làm công việc thiết kế sản phẩm cơ khí thường sử dụng các phần mềm đồ họa chuyên dụng nào sau đây để mô phỏng và xây dựng bản vẽ kĩ thuật?",
+        "options": [
+          "Microsoft Word, Microsoft Excel.",
+          "AutoCAD, SolidWorks.",
+          "Photoshop, CorelDRAW.",
+          "Pascal, Python."
+        ],
+        "ans": 1,
+        "exp": "Người làm thiết kế sản phẩm cơ khí thường sử dụng các phần mềm chuyên ngành như AutoCAD, DraftSight (vẽ 2D) hoặc SolidWorks (thiết kế 3D) để lên phương án và hoàn thiện bản vẽ kĩ thuật."
+      },
+      {
+        "id": "cn11_q14",
+        "num": 14,
+        "q": "Nghề nghiệp nào sau đây chủ yếu đảm nhận nhóm công việc thiết kế sản phẩm cơ khí?",
+        "options": [
+          "Thợ tiện kim loại.",
+          "Thợ hàn hồ quang.",
+          "Kĩ sư kĩ thuật cơ khí.",
+          "Thợ sửa chữa máy công cụ."
+        ],
+        "ans": 2,
+        "exp": "Nhóm công việc thiết kế sản phẩm cơ khí được thực hiện chủ yếu bởi kĩ sư kĩ thuật cơ khí, kĩ sư cơ điện tử làm việc tại các phòng kĩ thuật, trung tâm nghiên cứu và phát triển sản phẩm."
+      },
+      {
+        "id": "cn11_q15",
+        "num": 15,
+        "q": "Quá trình sử dụng máy móc, công cụ, công nghệ và áp dụng các nguyên lí vật lí để tạo ra các thành phẩm cơ khí từ vật liệu ban đầu được gọi là",
+        "options": [
+          "thiết kế sản phẩm cơ khí.",
+          "gia công cơ khí.",
+          "lắp ráp sản phẩm cơ khí.",
+          "bảo dưỡng, sửa chữa thiết bị cơ khí."
+        ],
+        "ans": 1,
+        "exp": "Gia công cơ khí là quá trình sử dụng các máy móc, công cụ và áp dụng các nguyên lí vật lí để chế tạo ra sản phẩm cơ khí từ vật liệu ban đầu bằng các phương pháp như đúc, hàn, tiện, phay, bào, khoan,..."
+      },
+      {
+        "id": "cn11_q16",
+        "num": 16,
+        "q": "Các nghề nghiệp như thợ tiện, thợ phay, thợ hàn, thợ rèn dập thuộc nhóm công việc nào sau đây trong lĩnh vực cơ khí chế tạo?",
+        "options": [
+          "Thiết kế sản phẩm cơ khí.",
+          "Gia công cơ khí.",
+          "Lắp ráp sản phẩm cơ khí.",
+          "Đóng gói và bảo quản sản phẩm."
+        ],
+        "ans": 1,
+        "exp": "Thợ cắt gọt kim loại (thợ tiện, thợ phay, thợ bào,...), thợ hàn, thợ rèn dập là những nghề trực tiếp thao tác thực hiện nhóm công việc gia công cơ khí tại các phân xưởng sản xuất."
+      },
+      {
+        "id": "cn11_q17",
+        "num": 17,
+        "q": "Giai đoạn cuối cùng của quá trình sản xuất cơ khí nhằm liên kết, tổ hợp các chi tiết máy thành thiết bị hoặc sản phẩm hoàn chỉnh là",
+        "options": [
+          "chế tạo phôi ban đầu.",
+          "nhiệt luyện và làm sạch bề mặt.",
+          "lắp ráp sản phẩm cơ khí.",
+          "gia công cắt gọt tạo hình."
+        ],
+        "ans": 2,
+        "exp": "Sản phẩm cơ khí là tổ hợp của nhiều chi tiết, trong đó lắp ráp là giai đoạn cuối cùng của quá trình sản xuất nhằm tổ hợp các chi tiết thành thiết bị hoặc sản phẩm hoàn chỉnh."
+      },
+      {
+        "id": "cn11_q18",
+        "num": 18,
+        "q": "Khi thực hiện nhóm công việc lắp ráp sản phẩm cơ khí, người lao động phải căn cứ chủ yếu vào tài liệu nào sau đây để thiết kế quy trình lắp ráp hợp lí?",
+        "options": [
+          "Bản vẽ lắp sản phẩm.",
+          "Bản vẽ chi tiết phôi.",
+          "Bảng báo giá vật liệu.",
+          "Sổ tay hướng dẫn an toàn lao động."
+        ],
+        "ans": 0,
+        "exp": "Để tiến hành lắp ráp đảm bảo yêu cầu kĩ thuật và nâng cao năng suất, người thực hiện phải căn cứ vào bản vẽ lắp của sản phẩm để xây dựng quy trình công nghệ lắp ghép phù hợp."
+      },
+      {
+        "id": "cn11_q19",
+        "num": 19,
+        "q": "Nhóm công việc chăm sóc, kiểm tra, chẩn đoán trạng thái kĩ thuật, theo dõi thường xuyên, ngăn ngừa hỏng hóc và duy trì sự hoạt động ổn định của thiết bị cơ khí là",
+        "options": [
+          "bảo dưỡng, sửa chữa thiết bị cơ khí.",
+          "chế tạo phôi cơ khí.",
+          "gia công tạo hình chi tiết.",
+          "thiết kế mô phỏng động học."
+        ],
+        "ans": 0,
+        "exp": "Bảo dưỡng, sửa chữa thiết bị cơ khí là các công việc chăm sóc, kiểm tra, chẩn đoán trạng thái kĩ thuật, ngăn ngừa sự cố và sửa chữa sai hỏng nhằm duy trì hoạt động ổn định và kéo dài tuổi thọ của máy móc."
+      },
+      {
+        "id": "cn11_q20",
+        "num": 20,
+        "q": "Kĩ thuật viên làm công việc bảo dưỡng, sửa chữa thiết bị cơ khí thường làm việc tại môi trường nào sau đây?",
+        "options": [
+          "Phòng thiết kế mĩ thuật công nghiệp.",
+          "Doanh nghiệp dịch vụ bảo trì hoặc phân xưởng cơ điện của nhà máy sản xuất.",
+          "Showroom trưng bày và bán lẻ sản phẩm.",
+          "Phòng kiểm định hóa chất công nghiệp."
+        ],
+        "ans": 1,
+        "exp": "Người làm công việc bảo dưỡng, sửa chữa thiết bị cơ khí thường làm việc tại phòng kĩ thuật, phân xưởng cơ điện của các cơ sở sản xuất cơ khí hoặc các doanh nghiệp dịch vụ chuyên bảo trì, cung cấp máy công cụ. BÀI 3: TỔNG QUAN VỀ VẬT LIỆU CƠ KHÍ"
+      }
+    ],
+    "tf": [],
+    "short": []
+  },
+  {
+    "id": "bai3",
+    "shortTitle": "Bài 3",
+    "title": "Bài 3: Tổng quan về vật liệu cơ khí",
+    "subtitle": "Ôn tập nội dung tổng quan về vật liệu cơ khí theo tài liệu PDF. Có 10 câu ABCD và 0 câu Đúng/Sai.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "cn11_q21",
+        "num": 21,
+        "q": "Vật liệu được sử dụng trong sản xuất cơ khí để tạo nên các sản phẩm như thiết bị máy móc trong công nghiệp, nông nghiệp, giao thông vận tải, y tế, giáo dục,... được gọi là",
+        "options": [
+          "vật liệu cơ khí.",
+          "vật liệu xây dựng.",
+          "vật liệu điện tử.",
+          "vật liệu quang học."
+        ],
+        "ans": 0,
+        "exp": "Vật liệu cơ khí là vật liệu được sử dụng trong sản xuất cơ khí để tạo nên các sản phẩm như máy móc, thiết bị phục vụ công nghiệp, nông nghiệp, giao thông vận tải, y tế, văn hoá, giáo dục,..."
+      },
+      {
+        "id": "cn11_q22",
+        "num": 22,
+        "q": "Căn cứ vào cấu tạo và tính chất, vật liệu cơ khí được chia thành 3 nhóm chính gồm",
+        "options": [
+          "vật liệu kim loại và hợp kim; vật liệu phi kim loại; vật liệu mới.",
+          "kim loại đen; kim loại màu; hợp kim màu.",
+          "chất dẻo nhiệt; chất dẻo nhiệt rắn; cao su.",
+          "vật liệu tự nhiên; vật liệu nhân tạo; vật liệu tái chế."
+        ],
+        "ans": 0,
+        "exp": "Căn cứ vào cấu tạo và tính chất, vật liệu cơ khí được chia làm 3 nhóm: vật liệu kim loại và hợp kim; vật liệu phi kim loại; vật liệu mới."
+      },
+      {
+        "id": "cn11_q23",
+        "num": 23,
+        "q": "Nhóm vật liệu nào sau đây được sử dụng chủ yếu nhất trong sản xuất cơ khí?",
+        "options": [
+          "Vật liệu phi kim loại.",
+          "Vật liệu kim loại và hợp kim.",
+          "Vật liệu mới.",
+          "Gỗ và khoáng vật tự nhiên."
+        ],
+        "ans": 1,
+        "exp": "Vật liệu kim loại thông dụng là sắt, đồng, nhôm,... và các hợp kim của chúng; đây là nhóm vật liệu được sử dụng chủ yếu trong sản xuất cơ khí."
+      },
+      {
+        "id": "cn11_q24",
+        "num": 24,
+        "q": "Vật liệu cơ khí cần đáp ứng ba yêu cầu chung cơ bản gồm",
+        "options": [
+          "yêu cầu về tính sử dụng, yêu cầu về tính công nghệ và yêu cầu về tính kinh tế.",
+          "yêu cầu về độ bền kéo, yêu cầu về độ dẻo và yêu cầu về độ cứng.",
+          "yêu cầu về tính dẫn điện, yêu cầu về tính dẫn nhiệt và yêu cầu về tính chịu nhiệt.",
+          "yêu cầu về khối lượng riêng, yêu cầu về độ bóng bề mặt và yêu cầu về màu sắc."
+        ],
+        "ans": 0,
+        "exp": "Do đặc thù của môi trường, tính chất công việc và yêu cầu khi sử dụng, vật liệu cơ khí cần đáp ứng 3 yêu cầu chung: yêu cầu về tính sử dụng, yêu cầu về tính công nghệ và yêu cầu về tính kinh tế."
+      },
+      {
+        "id": "cn11_q25",
+        "num": 25,
+        "q": "Các loại vật liệu không nằm trong danh mục vật liệu truyền thống đang dùng trong sản xuất cơ khí và sở hữu những tính chất cơ học, vật lí, hoá học vượt trội được gọi là",
+        "options": [
+          "vật liệu mới.",
+          "vật liệu tái sinh.",
+          "vật liệu kim loại màu.",
+          "vật liệu phi kim loại."
+        ],
+        "ans": 0,
+        "exp": "Vật liệu mới là các loại vật liệu không nằm trong danh mục vật liệu truyền thống (như kim loại và hợp kim, vật liệu phi kim loại thông dụng) đang được sử dụng trong sản xuất cơ khí, có các tính chất vượt trội về độ bền, độ cứng hoặc tính chất điện, nhiệt, hoá học."
+      },
+      {
+        "id": "cn11_q26",
+        "num": 26,
+        "q": "Khả năng của vật liệu có thể gia công thuận lợi bằng các phương pháp như đúc, hàn, gia công bằng áp lực, cắt gọt, thấm tôi nhằm giảm khó khăn khi chế tạo và đảm bảo năng suất thuộc nhóm yêu cầu nào sau đây?",
+        "options": [
+          "Yêu cầu về tính công nghệ.",
+          "Yêu cầu về tính sử dụng.",
+          "Yêu cầu về tính kinh tế.",
+          "Yêu cầu về tính thẩm mĩ."
+        ],
+        "ans": 0,
+        "exp": "Yêu cầu về tính công nghệ đòi hỏi vật liệu cơ khí cần có khả năng gia công thuận lợi bằng các phương pháp đúc, hàn, rèn, dập, cắt gọt, tính thấm tôi,... để giảm khó khăn khi chế tạo chi tiết máy, đảm bảo năng suất và chất lượng sản phẩm."
+      },
+      {
+        "id": "cn11_q27",
+        "num": 27,
+        "q": "Để một chi tiết máy hoạt động an toàn, bền bỉ và đáp ứng đúng điều kiện làm việc trong thực tế, việc lựa chọn vật liệu đáp ứng yêu cầu về tính sử dụng cần căn cứ vào các tính chất nào sau đây?",
+        "options": [
+          "Tính chất cơ học, tính chất vật lí và tính chất hoá học.",
+          "Tính đúc, tính hàn và tính gia công cắt gọt.",
+          "Giá thành vật liệu và chi phí gia công chế tạo.",
+          "Tính rèn, tính dập và tính thấm tôi bề mặt."
+        ],
+        "ans": 0,
+        "exp": "Yêu cầu về tính sử dụng quy định vật liệu cơ khí phải có đầy đủ tính chất cơ học (độ bền, độ dẻo, độ cứng), tính chất vật lí (nhiệt độ nóng chảy, tính dẫn điện, nhiệt) và tính chất hoá học (khả năng chống ăn mòn) phù hợp để sản phẩm cơ khí đáp ứng yêu cầu làm việc."
+      },
+      {
+        "id": "cn11_q28",
+        "num": 28,
+        "q": "Trong ngành cơ khí chế tạo, yêu cầu về tính kinh tế khi lựa chọn vật liệu được hiểu đúng là",
+        "options": [
+          "chọn vật liệu có giá thành thấp nhất mà vẫn đảm bảo yêu cầu về tính công nghệ và tính sử dụng.",
+          "chọn vật liệu rẻ nhất trên thị trường mà không cần quan tâm đến tuổi thọ và độ bền chi tiết.",
+          "luôn chọn vật liệu đắt tiền, cao cấp nhất để đảm bảo chi tiết không bao giờ bị hỏng hóc.",
+          "chỉ tận dụng phế liệu kim loại tái chế để giảm tối đa chi phí mua sắm phôi ban đầu."
+        ],
+        "ans": 0,
+        "exp": "Để đảm bảo yêu cầu về tính kinh tế, vật liệu được sử dụng để chế tạo sản phẩm phải đảm bảo giá thành thấp nhưng vẫn đáp ứng đầy đủ các yêu cầu về tính công nghệ và tính sử dụng của sản phẩm."
+      },
+      {
+        "id": "cn11_q29",
+        "num": 29,
+        "q": "Nguyên nhân chủ yếu khiến tỉ lệ các chi tiết máy làm bằng vật liệu phi kim loại (như chất dẻo, cao su) ngày càng tăng trong các máy móc hiện đại là do chúng sở hữu ưu điểm nổi bật nào?",
+        "options": [
+          "Có khả năng cách điện, cách nhiệt, chịu ăn mòn hoá học tốt và giúp giảm nhẹ trọng lượng máy.",
+          "Có độ cứng bề mặt và khả năng chịu lực va đập vượt trội hơn mọi loại thép hợp kim.",
+          "Có nhiệt độ nóng chảy rất cao và dễ dàng chế tạo phôi bằng phương pháp rèn tự do.",
+          "Hoàn toàn không bị biến tính hay lão hoá dưới tác động của môi trường khí quyển."
+        ],
+        "ans": 0,
+        "exp": "Vật liệu phi kim loại (chất dẻo, cao su, composite,...) có ưu điểm là cách điện, cách nhiệt, chịu ăn mòn hoá học tốt và có khối lượng riêng nhỏ, giúp giảm nhẹ trọng lượng tổng thể của máy móc thiết bị nên ngày càng được ứng dụng rộng rãi."
+      },
+      {
+        "id": "cn11_q30",
+        "num": 30,
+        "q": "Nhóm vật liệu mới như hợp kim nhớ hình hoặc polymer nhớ hình có đặc tính kỹ thuật vượt trội nào sau đây so với vật liệu truyền thống?",
+        "options": [
+          "Có thể thay đổi một số đặc tính theo cách kiểm soát được dưới tác động của các kích thích bên ngoài như ứng suất, nhiệt độ, từ trường.",
+          "Không bao giờ bị biến dạng hay thay đổi kích thước hình học khi chịu tải trọng lớn.",
+          "Có cấu tạo hoàn toàn từ các phi kim tự nhiên và không dẫn nhiệt, dẫn điện ở mọi điều kiện.",
+          "Bị nóng chảy hoàn toàn ở nhiệt độ phòng và đông cứng lại khi đun nóng."
+        ],
+        "ans": 0,
+        "exp": "Vật liệu mới như hợp kim nhớ hình, polymer nhớ hình có khả năng ghi nhớ hình dạng ban đầu và có thể thay đổi một số đặc tính của chúng theo cách kiểm soát được do kết quả của các kích thích bên ngoài như nhiệt độ, ứng suất, điện trường, từ trường. BÀI 4: VẬT LIỆU KIM LOẠI VÀ HỢP KIM"
+      }
+    ],
+    "tf": [],
+    "short": []
+  },
+  {
+    "id": "bai4",
+    "shortTitle": "Bài 4",
+    "title": "Bài 4: Vật liệu kim loại và hợp kim",
+    "subtitle": "Ôn tập nội dung vật liệu kim loại và hợp kim theo tài liệu PDF. Có 10 câu ABCD và 4 câu Đúng/Sai.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "cn11_q31",
+        "num": 31,
+        "q": "Trong kĩ thuật, nhóm vật liệu gồm sắt ( Fe ) và hợp kim của sắt (kim loại đen) bao gồm những loại nào sau đây?",
+        "options": [
+          "Nhôm, đồng và nickel.",
+          "Gang, thép carbon và thép hợp kim.",
+          "Đồng thau, đồng thiếc và hợp kim nhôm.",
+          "Thép không gỉ, nhôm nguyên chất và đồng."
+        ],
+        "ans": 1,
+        "exp": "Trong kĩ thuật, sắt ( Fe ) và hợp kim của sắt được chia thành các nhóm chính gồm: gang, thép carbon và thép hợp kim."
+      },
+      {
+        "id": "cn11_q32",
+        "num": 32,
+        "q": "Thép carbon là hợp kim của sắt ( Fe ) và carbon ( C ) cùng một số nguyên tố khác, trong đó hàm lượng carbon chiếm",
+        "options": [
+          "từ 2,14% đến 4,3% .",
+          "nhỏ hơn 2,14% .",
+          "từ 4,3% đến 6, 67% .",
+          "lớn hơn 6, 67% ."
+        ],
+        "ans": 1,
+        "exp": "Thép carbon là hợp kim của sắt và carbon, trong đó hàm lượng carbon nhỏ hơn 2,14% . Nếu hàm lượng carbon từ 2,14% đến 4,3% thì được phân loại là gang."
+      },
+      {
+        "id": "cn11_q33",
+        "num": 33,
+        "q": "Khi quan sát mặt gãy của mẫu vật liệu gang, đặc điểm nhận dạng điển hình nhất là mặt gãy có màu",
+        "options": [
+          "đỏ cam.",
+          "vàng sáng.",
+          "xám.",
+          "trắng bạc óng ánh."
+        ],
+        "ans": 2,
+        "exp": "Màu xám ở mặt gãy thường là đặc điểm nhận dạng điển hình của gang (nhất là gang xám thông dụng trong cơ khí)."
+      },
+      {
+        "id": "cn11_q34",
+        "num": 34,
+        "q": "Kim loại màu có màu sáng trắng bạc hơi ngả vàng nhẹ, khả năng chống mài mòn rất tốt và là thành phần quan trọng không thể thiếu trong sản xuất thép không gỉ là",
+        "options": [
+          "nhôm ( Al ).",
+          "đồng ( Cu ).",
+          "nickel ( Ni ).",
+          "chì ( Pb )."
+        ],
+        "ans": 2,
+        "exp": "Nickel là kim loại có màu sáng trắng bạc, hơi ngả vàng nhẹ, chống mài mòn rất tốt và là thành phần hợp kim cốt lõi trong sản xuất thép không gỉ (inox)."
+      },
+      {
+        "id": "cn11_q35",
+        "num": 35,
+        "q": "Ở nhiệt độ môi trường (nhiệt độ phòng), hầu hết các kim loại và hợp kim đều ở thể rắn, ngoại trừ",
+        "options": [
+          "nhôm và đồng.",
+          "thuỷ ngân và copernixi.",
+          "chì và thiếc.",
+          "kẽm và nickel."
+        ],
+        "ans": 1,
+        "exp": "Hầu hết ở nhiệt độ môi trường, kim loại tồn tại ở thể rắn, ngoại trừ thuỷ ngân ( Hg ) và copernixi ( Cn ) tồn tại ở thể lỏng."
+      },
+      {
+        "id": "cn11_q36",
+        "num": 36,
+        "q": "Nhận định nào sau đây là đúng khi so sánh về tính công nghệ giữa thép và gang?",
+        "options": [
+          "Gang có tính đúc tốt nhưng không thể rèn, dập được vì có tính giòn.",
+          "Thép có tính đúc rất cao nhưng tính rèn, dập và cắt gọt rất kém.",
+          "Cả gang và thép đều có tính dẻo cao và khả năng biến dạng nguội như nhau.",
+          "Gang dễ dàng cán ép, đột dập thành tấm mỏng hơn thép ở nhiệt độ thường."
+        ],
+        "ans": 0,
+        "exp": "Thép có tính dẻo cao nên có tính rèn, cắt gọt, đột, dập, hàn tốt nhưng tính đúc không cao. Ngược lại, gang có hàm lượng carbon cao nên giòn, không thể rèn hay dập nhưng lại có tính đúc rất tốt."
+      },
+      {
+        "id": "cn11_q37",
+        "num": 37,
+        "q": "Trong ngành chế tạo máy bay và thiết bị hàng không, hợp kim nhôm được sử dụng rất phổ biến chủ yếu nhờ đặc tính nào sau đây?",
+        "options": [
+          "Có khối lượng riêng nhỏ giúp giảm nhẹ trọng lượng, độ bền và độ cứng cao hơn nhôm nguyên chất, đồng thời chống ăn mòn tốt.",
+          "Có nhiệt độ nóng chảy cao vượt trội hơn thép hợp kim và khả năng chịu ma sát tốt hơn gang.",
+          "Có giá thành rẻ nhất trong mọi kim loại và có khả năng tự hàn dính ở nhiệt độ thường.",
+          "Hoàn toàn không dẫn nhiệt và có từ tính rất mạnh giúp định vị máy bay."
+        ],
+        "ans": 0,
+        "exp": "So với nhôm nguyên chất, hợp kim nhôm có độ cứng và độ bền cao hơn hẳn, chống ăn mòn tốt và khối lượng riêng nhỏ (nhẹ), đáp ứng hoàn hảo tiêu chí giảm tải trọng trong hàng không."
+      },
+      {
+        "id": "cn11_q38",
+        "num": 38,
+        "q": "Điểm vượt trội nổi bật của thép hợp kim so với thép carbon thông thường là",
+        "options": [
+          "luôn có nhiệt độ nóng chảy thấp hơn và độ giòn cao hơn.",
+          "có tính nhiệt luyện tốt hơn, giữ được độ bền cao ở nhiệt độ cao và có các tính chất hoá lí đặc biệt.",
+          "có tính đúc cao hơn gang xám và không cần gia công cắt gọt.",
+          "có giá thành rẻ hơn thép carbon và hoàn toàn không bị gỉ sét trong mọi môi trường."
+        ],
+        "ans": 1,
+        "exp": "Thép hợp kim chứa các nguyên tố như Mn , Si , Cr , Ni , Ti ,... giúp tăng tính nhiệt luyện, duy trì độ bền ở nhiệt độ cao, giảm độ giãn nở nhiệt và tăng khả năng chịu ăn mòn hoá học."
+      },
+      {
+        "id": "cn11_q39",
+        "num": 39,
+        "q": "Trong ngành cơ khí chế tạo, đồng và hợp kim của đồng được sử dụng phổ biến để sản xuất các chi tiết như ổ trượt, bánh răng, bánh vít chủ yếu là do",
+        "options": [
+          "có độ giòn lớn, dễ nứt gãy khi quá tải để bảo vệ động cơ.",
+          "có tính dẻo, độ bền cao, dẫn nhiệt tốt và khả năng giảm ma sát, chống mài mòn tốt.",
+          "có khối lượng riêng nhẹ hơn nhôm và không bị biến dạng ở bất kì nhiệt độ nào.",
+          "có tính đúc kém hơn thép và độ cứng bề mặt cao hơn kim cương."
+        ],
+        "ans": 1,
+        "exp": "Đồng và hợp kim đồng có tính dẻo, độ bền cao, dẫn nhiệt tốt, đặc biệt là hệ số ma sát nhỏ và chịu mài mòn trượt rất tốt nên rất thích hợp làm các bộ truyền bánh vít, bánh răng, bạc lót ổ trượt."
+      },
+      {
+        "id": "cn11_q40",
+        "num": 40,
+        "q": "Để phân biệt sơ bộ tính chất cơ học giữa một thanh gang và một thanh thép carbon có cùng kích thước bằng phương pháp thực nghiệm đơn giản, người ta có thể",
+        "options": [
+          "thả hai thanh vào cốc nước để xem thanh nào nổi lên trước.",
+          "dùng búa đập với cùng một lực vào đầu thanh: mẫu dễ gãy vỡ là gang (tính giòn), mẫu bị dẹt và biến dạng dẻo là thép.",
+          "dùng mắt thường quan sát vì gang có màu vàng óng còn thép có màu đỏ sẫm.",
+          "đo nhiệt độ bề mặt của hai thanh kim loại khi chưa nung nóng."
+        ],
+        "ans": 1,
+        "exp": "Theo phương pháp nhận biết đơn giản (SGK trang 24), khi dùng búa đập với lực tương đương: gang có tính giòn nên dễ nứt vỡ; thép có độ dẻo cao nên khó vỡ mà bị bẹp, dẹt đầu (biến dạng dẻo)."
+      }
+    ],
+    "tf": [
+      {
+        "id": "cn11_tf41",
+        "num": 41,
+        "stem": "Một phân xưởng cơ khí nhận nhiệm vụ chế tạo thân bệ cho máy tiện công nghiệp và các trục truyền động chịu lực xoắn, kéo của hệ thống truyền lực. Kĩ sư phụ trách tiến hành phân tích đặc tính kỹ thuật để lựa chọn giữa hai nhóm vật liệu là gang xám và thép carbon.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Gang và thép carbon đều là hợp kim của sắt ( Fe ) với carbon ( C ), trong đó gang có hàm lượng carbon lớn hơn 2,14% .",
+            "ans": true,
+            "exp": "Theo SGK (trang 20 – 21), sắt và hợp kim của sắt gồm gang và thép; gang có hàm lượng carbon từ 2,14% đến 4,3% , còn thép carbon có hàm lượng carbon nhỏ hơn 2,14% ."
+          },
+          {
+            "key": "b",
+            "text": "Thân bệ máy tiện thường được ưu tiên chế tạo bằng phương pháp đúc từ gang xám vì gang có tính đúc tốt, giá thành rẻ và khả năng hấp thụ rung động cao.",
+            "ans": true,
+            "exp": "Gang xám có tính đúc rất tốt, chịu nén và giảm chấn (hấp thụ rung động) rất tốt, giá thành rẻ nên thường được dùng làm thân bệ máy công nghiệp, vỏ động cơ."
+          },
+          {
+            "key": "c",
+            "text": "Thép carbon có tính rèn, đột dập và gia công biến dạng cơ học kém hơn gang xám do thép carbon có độ giòn cao hơn.",
+            "ans": false,
+            "exp": "Thép carbon có tính dẻo cao nên có tính rèn, cắt gọt, đột, dập rất tốt. Ngược lại, gang có tính giòn nên không thể rèn hay đột dập được."
+          },
+          {
+            "key": "d",
+            "text": "Đối với chi tiết trục truyền lực chịu đồng thời tải trọng uốn, kéo và va đập lớn, người kĩ sư nên chọn vật liệu gang xám thay vì thép carbon để tăng độ bền chịu kéo của trục.",
+            "ans": false,
+            "exp": "Gang có tính giòn, độ bền kéo và độ bền uốn kém, chịu va đập kém nên không dùng làm trục truyền lực; các trục chịu lực uốn, kéo và va đập bắt buộc phải dùng thép carbon hoặc thép hợp kim có độ bền và tính dẻo cao."
+          }
+        ]
+      },
+      {
+        "id": "cn11_tf42",
+        "num": 42,
+        "stem": "Trong quá trình chế tạo các thiết bị máy móc công nghiệp, việc nâng cao cơ tính và khả năng làm việc của các chi tiết đòi hỏi người kĩ thuật viên phải hiểu rõ bản chất cơ lý và phạm vi ứng dụng giữa thép carbon và thép hợp kim.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Thép carbon là hợp kim của sắt ( Fe ) và carbon ( C ) cùng một số tạp chất với hàm lượng carbon nhỏ hơn 2,14% .",
+            "ans": true,
+            "exp": "Thép carbon là hợp kim của sắt và carbon với hàm lượng carbon nhỏ hơn 2,14% cùng một số nguyên tố khác như Si , Mn , P , S ."
+          },
+          {
+            "key": "b",
+            "text": "So với thép carbon thông thường, thép hợp kim có nhiệt độ nóng chảy thấp hơn và khả năng duy trì độ bền ở nhiệt độ cao kém hơn.",
+            "ans": false,
+            "exp": "Theo SGK (trang 22), thép hợp kim có tính nhiệt luyện tốt hơn và giữ được độ bền cao hơn thép carbon khi làm việc ở nhiệt độ cao."
+          },
+          {
+            "key": "c",
+            "text": "Việc đưa thêm các nguyên tố hợp kim như chromium ( Cr ), nickel ( Ni ) vào thép giúp nâng cao đáng kể khả năng chống ăn mòn hoá học trong môi trường acid và muối.",
+            "ans": true,
+            "exp": "Các nguyên tố hợp kim như Cr , Ni tạo ra các tính chất hoá lí đặc biệt, giúp thép không bị gỉ và tăng khả năng chịu ăn mòn trong môi trường acid, muối."
+          },
+          {
+            "key": "d",
+            "text": "Khi sản xuất các dụng cụ cắt gọt kim loại (dao tiện, mũi khoan) và khuôn dập nguội đòi hỏi độ cứng và khả năng chống mài mòn rất cao, giải pháp phù hợp là sử dụng thép carbon thấp (hàm lượng carbon dưới 0, 25% ).",
+            "ans": false,
+            "exp": "Thép carbon thấp có độ dẻo cao nhưng độ bền và độ cứng thấp; để chế tạo dụng cụ cắt, khuôn dập và dụng cụ đo lường đòi hỏi độ cứng cao, người ta phải dùng thép carbon cao (hàm lượng carbon từ 0, 6% đến 2,14% ) hoặc thép hợp kim dụng cụ."
+          }
+        ]
+      },
+      {
+        "id": "cn11_tf43",
+        "num": 43,
+        "stem": "Trong ngành công nghiệp chế tạo phương tiện giao thông và hàng không, kim loại màu và hợp kim của chúng đóng vai trò then chốt nhờ những đặc tính cơ học, vật lí và hoá học vượt trội so với kim loại đen.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Hợp kim nhôm luôn có độ cứng, độ bền cơ học và khả năng chịu tải trọng kém hơn so với nhôm nguyên chất.",
+            "ans": false,
+            "exp": "Theo SGK (trang 22), so với nhôm nguyên chất, hợp kim nhôm cứng hơn, độ giãn dài tốt hơn, độ bền cao hơn và có nhiều công dụng hơn."
+          },
+          {
+            "key": "b",
+            "text": "Nhôm và hợp kim nhôm có khả năng chống ăn mòn tốt trong môi trường khí quyển tự nhiên và có tính dẫn điện, dẫn nhiệt cao.",
+            "ans": true,
+            "exp": "Nhôm tạo lớp màng oxide bảo vệ tự nhiên bền vững nên chống ăn mòn tốt trong khí quyển, đồng thời là kim loại dẫn điện và dẫn nhiệt rất tốt."
+          },
+          {
+            "key": "c",
+            "text": "Các kim loại màu thông dụng (nhôm, đồng, nickel) có tính dẻo cao, hầu hết khó phản ứng hoá học, không dễ bị oxi hoá và không bị gỉ sét như sắt thép.",
+            "ans": true,
+            "exp": "Theo SGK (trang 21), hầu hết kim loại và hợp kim màu khó phản ứng hoá học, không dễ bị oxi hoá và không bị gỉ trong điều kiện thông thường."
+          },
+          {
+            "key": "d",
+            "text": "Trong chế tạo vỏ máy bay, việc ứng dụng hợp kim nhôm thay thế cho thép carbon giúp giảm nhẹ đáng kể khối lượng kết cấu nhưng vẫn đảm bảo độ bền và độ an toàn chịu lực của phương tiện.",
+            "ans": true,
+            "exp": "Hợp kim nhôm có khối lượng riêng nhỏ (nhẹ), độ bền cao và chống ăn mòn tốt nên là vật liệu chủ lực được sử dụng trong chế tạo máy bay và thiết bị hàng không nhằm tối ưu tải trọng và tiết kiệm nhiên liệu."
+          }
+        ]
+      },
+      {
+        "id": "cn11_tf44",
+        "num": 44,
+        "stem": "Trong buổi thực hành tại xưởng, giáo viên giao cho học sinh 4 thanh mẫu vật liệu kim loại có cùng hình dáng, kích thước nhưng chưa ghi nhãn mác: gang xám, thép carbon, đồng và nhôm. Học sinh tiến hành các phương pháp thực nghiệm đơn giản để nhận biết từng loại vật liệu.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Quan sát màu sắc mặt gãy là một phương pháp đơn giản để nhận biết kim loại, trong đó mẫu có mặt gãy màu xám đặc trưng là gang.",
+            "ans": true,
+            "exp": "Theo SGK (trang 24 mục 1), màu xám ở mặt gãy thường là đặc điểm nhận dạng điển hình của gang xám."
+          },
+          {
+            "key": "b",
+            "text": "Trong phương pháp thử uốn bằng tay đối với các đoạn dây kim loại, đoạn dây nào khó bẻ gãy hơn thì vật liệu đó có tính dẻo cao hơn.",
+            "ans": false,
+            "exp": "Theo SGK (trang 24 mục 2), dùng lực tay bẻ các đoạn dây: vật liệu nào khó bẻ gãy thì tính cứng lớn hơn; vật liệu nào dễ uốn cong thì tính dẻo cao hơn."
+          },
+          {
+            "key": "c",
+            "text": "Khi dùng búa đập với cùng một lực vào phần đầu các thanh mẫu thử, mẫu kim loại nào bị bẹp, dẹt nhiều hơn chứng tỏ có khả năng biến dạng dẻo tốt hơn.",
+            "ans": true,
+            "exp": "Theo SGK (trang 24 mục 3), dùng búa đập với lực như nhau, mẫu nào bị dẹt nhiều hơn là mẫu có khả năng biến dạng dẻo cao hơn."
+          },
+          {
+            "key": "d",
+            "text": "Để chế tạo một chi tiết có thành mỏng, biên dạng uốn lượn phức tạp bằng phương pháp gò dập nguội, phôi gang xám là lựa chọn kỹ thuật phù hợp hơn phôi đồng vì gang chịu biến dạng nguội tốt hơn.",
+            "ans": false,
+            "exp": "Gang có tính giòn nên khi gò dập nguội sẽ nứt gãy ngay lập tức; đồng có độ dẻo rất cao, dễ cán ép và dát mỏng nên là lựa chọn tối ưu cho các chi tiết uốn lượn phức tạp bằng phương pháp gò nguội. BÀI 5: VẬT LIỆU PHI KIM LOẠI"
+          }
+        ]
+      }
+    ],
+    "short": []
+  },
+  {
+    "id": "bai5",
+    "shortTitle": "Bài 5",
+    "title": "Bài 5: Vật liệu phi kim loại",
+    "subtitle": "Ôn tập nội dung vật liệu phi kim loại theo tài liệu PDF. Có 10 câu ABCD và 0 câu Đúng/Sai.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "cn11_q45",
+        "num": 45,
+        "q": "Dựa vào cấu tạo và tính chất, các vật liệu phi kim loại thường dùng trong ngành cơ khí được phân thành ba loại chính gồm",
+        "options": [
+          "nhựa nhiệt dẻo, nhựa nhiệt rắn và cao su.",
+          "kim loại đen, kim loại màu và hợp kim màu.",
+          "vật liệu compsite, vật liệu nano và hợp kim nhớ hình.",
+          "chất dẻo tự nhiên, cao su nhân tạo và gốm kĩ thuật."
+        ],
+        "ans": 0,
+        "exp": "Căn cứ vào sơ đồ phân loại vật liệu phi kim loại trong ngành cơ khí (SGK trang 25), vật liệu phi kim loại gồm ba nhóm: nhựa nhiệt dẻo, nhựa nhiệt rắn và cao su."
+      },
+      {
+        "id": "cn11_q46",
+        "num": 46,
+        "q": "Về tính chất cơ học, so với kim loại và hợp kim, đa số các vật liệu phi kim loại đều mềm hơn, ngoại trừ",
+        "options": [
+          "cao su lưu hoá.",
+          "kim cương.",
+          "nhựa nhiệt rắn.",
+          "gốm sứ cách điện."
+        ],
+        "ans": 1,
+        "exp": "Theo SGK (trang 26), vật liệu phi kim loại có tính đàn hồi nhưng không có tính dẻo; so với vật liệu kim loại và hợp kim thì vật liệu phi kim loại mềm hơn, ngoại trừ kim cương."
+      },
+      {
+        "id": "cn11_q47",
+        "num": 47,
+        "q": "Khối lượng riêng của các loại vật liệu phi kim loại tương đối nhẹ, thường dao động trong khoảng",
+        "options": [
+          "từ 0,1g / cm3 đến 0,5 g / cm3 .",
+          "từ 0,9 g / cm3 đến 2 g / cm3 .",
+          "từ 2, 7 g / cm3 đến 4,5 g / cm3 .",
+          "từ 7,8 g / cm3 đến 8,9 g / cm3 ."
+        ],
+        "ans": 1,
+        "exp": "Theo SGK (trang 28), khối lượng riêng của các loại vật liệu phi kim loại tương đối nhẹ, dao động từ 0,9 g / cm3 đến 2 g / cm3 ."
+      },
+      {
+        "id": "cn11_q48",
+        "num": 48,
+        "q": "Hiện tượng chất lượng của vật liệu phi kim loại bị giảm dần theo thời gian dưới tác động của nhiệt độ, độ ẩm, tia cực tím, ozone và vi sinh vật được gọi là",
+        "options": [
+          "sự ăn mòn điện hoá.",
+          "sự rỉ sét kim loại.",
+          "sự biến cứng nguội.",
+          "sự lão hoá."
+        ],
+        "ans": 3,
+        "exp": "Theo SGK (trang 26), theo thời gian, chất lượng của vật liệu phi kim loại sẽ bị giảm dần do sự lão hoá dưới tác dụng của nhiệt độ, độ ẩm, tia cực tím, bức xạ, ozone, điện, hoá học, vi sinh vật,..."
+      },
+      {
+        "id": "cn11_q49",
+        "num": 49,
+        "q": "Trong công nghệ gia công chất dẻo, phương pháp đúc thổi thường được áp dụng cho loại vật liệu nào sau đây?",
+        "options": [
+          "Nhựa nhiệt dẻo.",
+          "Nhựa nhiệt rắn.",
+          "Cao su thiên nhiên.",
+          "Thép carbon thấp."
+        ],
+        "ans": 0,
+        "exp": "Theo SGK (trang 26 mục 4), công nghệ đùn thường dùng cho nhựa nhiệt dẻo, cao su; công nghệ đúc phun dùng cho nhựa nhiệt dẻo, nhựa nhiệt rắn, cao su; công nghệ đúc thổi dùng cho nhựa nhiệt dẻo."
+      },
+      {
+        "id": "cn11_q50",
+        "num": 50,
+        "q": "Loại chất dẻo có đặc tính bị chảy mềm thành chất lỏng dưới tác dụng của nhiệt độ cao và đóng rắn lại khi làm nguội, có khả năng chế biến lại là",
+        "options": [
+          "nhựa nhiệt dẻo.",
+          "nhựa nhiệt rắn.",
+          "cao su tự nhiên.",
+          "cao su tổng hợp."
+        ],
+        "ans": 0,
+        "exp": "Nhựa nhiệt dẻo là loại nhựa chảy mềm thành chất lỏng dưới tác dụng của nhiệt độ cao và đóng rắn lại khi làm nguội; có nhiệt độ nóng chảy thấp, dễ gia công và có khả năng chế biến (tái chế) lại."
+      },
+      {
+        "id": "cn11_q51",
+        "num": 51,
+        "q": "Đặc điểm nổi bật của nhựa nhiệt rắn so với nhựa nhiệt dẻo là",
+        "options": [
+          "hoá rắn ngay sau khi ép dưới nhiệt độ, áp suất gia công và không có khả năng tái chế lại.",
+          "nóng chảy tuần hoàn nhiều lần khi gia nhiệt mà không bị biến tính.",
+          "có tính đàn hồi cao và độ giãn dài lớn tương đương cao su.",
+          "có khối lượng riêng nặng hơn sắt thép và dẫn điện tốt."
+        ],
+        "ans": 0,
+        "exp": "Theo SGK (trang 27), nhựa nhiệt rắn hoá rắn ngay sau khi được ép dưới áp suất, nhiệt độ gia công; không thể nóng chảy hay hoà tan trở lại được nữa và không có khả năng tái sinh (tái chế lại)."
+      },
+      {
+        "id": "cn11_q52",
+        "num": 52,
+        "q": "Nguồn nguyên liệu chủ yếu được sử dụng để chế biến ra cao su nhân tạo (cao su tổng hợp) là",
+        "options": [
+          "mủ nhựa thu hoạch từ cây cao su.",
+          "than đá và dầu mỏ.",
+          "quặng sắt và đá vôi.",
+          "vỏ trấu và bã mía tự nhiên."
+        ],
+        "ans": 1,
+        "exp": "Theo SGK (trang 27), cao su thiên nhiên thường được chế biến từ nhựa cây cao su, còn cao su nhân tạo thường được chế biến từ than đá, dầu mỏ."
+      },
+      {
+        "id": "cn11_q53",
+        "num": 53,
+        "q": "Trong các vật liệu phi kim loại thông dụng, vật liệu có tính đàn hồi cao với độ giãn dài khi kéo có thể đạt tới 700% đến 800% là",
+        "options": [
+          "nhựa Bakelite.",
+          "nhựa PVC.",
+          "cao su.",
+          "nhựa epoxy."
+        ],
+        "ans": 2,
+        "exp": "Theo SGK (trang 27), cao su là loại vật liệu có tính đàn hồi cao, độ giãn dài khi kéo đạt tới 700% đến 800% , khả năng giảm chấn động tốt, cách nhiệt và cách âm cao."
+      },
+      {
+        "id": "cn11_q54",
+        "num": 54,
+        "q": "Khi sử dụng búa đập với một lực nhẹ để phân biệt sơ bộ tính chất cơ học của mẫu thử vật liệu phi kim loại, đặc điểm của nhựa nhiệt rắn là",
+        "options": [
+          "bị nứt, gãy, vỡ do có tính giòn.",
+          "biến dạng dẻo và dát mỏng như kim loại.",
+          "biến dạng uốn cong rồi bật trở lại vị trí cũ mà không vỡ.",
+          "chảy lỏng ra ngay lập tức dưới tác dụng của áp lực búa."
+        ],
+        "ans": 0,
+        "exp": "Theo SGK (trang 28 mục 3), khi dùng búa đập: vật liệu nào dễ gãy, vỡ thì có tính giòn lớn hơn (thường là các loại nhựa nhiệt rắn); ngược lại các loại nhựa nhiệt dẻo, cao su mềm dẻo, đập không vỡ. BÀI 6: VẬT LIỆU MỚI"
+      }
+    ],
+    "tf": [],
+    "short": []
+  },
+  {
+    "id": "bai6",
+    "shortTitle": "Bài 6",
+    "title": "Bài 6: Vật liệu mới",
+    "subtitle": "Ôn tập nội dung vật liệu mới theo tài liệu PDF. Có 10 câu ABCD và 0 câu Đúng/Sai.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "cn11_q55",
+        "num": 55,
+        "q": "Những loại vật liệu không nằm trong danh mục vật liệu truyền thống sẵn có đang được sử dụng để sản xuất, sở hữu các tính chất cơ học, vật lí, hoá học vượt trội hoặc có thể thay đổi tính chất thích nghi với môi trường được gọi là",
+        "options": [
+          "vật liệu tái sinh.",
+          "vật liệu mới.",
+          "vật liệu phi kim loại.",
+          "vật liệu tự nhiên."
+        ],
+        "ans": 1,
+        "exp": "Vật liệu mới là những loại vật liệu không nằm trong danh mục vật liệu truyền thống sẵn có đang được sử dụng để sản xuất, thường có các tính chất vượt trội về cơ học, vật lí, hoá học hoặc có thể thích nghi với sự thay đổi của môi trường."
+      },
+      {
+        "id": "cn11_q56",
+        "num": 56,
+        "q": "Loại vật liệu mới có cấu trúc hạt tinh thể với kích thước ở quy mô nanômét được gọi là",
+        "options": [
+          "vật liệu nano.",
+          "vật liệu composite.",
+          "vật liệu có cơ tính biến thiên.",
+          "hợp kim nhớ hình."
+        ],
+        "ans": 0,
+        "exp": "Vật liệu nano là loại vật liệu có cấu trúc hạt tinh thể có kích thước cỡ nanômét, ở quy mô này vật chất xuất hiện những tính chất vật lí, hoá học và sinh học hoàn toàn mới so với kích thước bình thường."
+      },
+      {
+        "id": "cn11_q57",
+        "num": 57,
+        "q": "Trong lĩnh vực chế tạo máy, vật liệu nano được ứng dụng phổ biến để",
+        "options": [
+          "đúc thân bệ máy công cụ hạng nặng.",
+          "làm lớp phủ lên bề mặt trục, bạc trục để chống mài mòn và chống ăn mòn.",
+          "chế tạo khung vỏ ô tô tải và cánh quạt tua bin gió.",
+          "làm bình chứa khí nén áp suất cao."
+        ],
+        "ans": 1,
+        "exp": "Trong chế tạo máy, vật liệu nano được ứng dụng để làm các lớp phủ lên các bạc trục, các trục để chống mài mòn và phủ lên bề mặt các chi tiết máy để chống ăn mòn."
+      },
+      {
+        "id": "cn11_q58",
+        "num": 58,
+        "q": "Vật liệu composite là vật liệu được tổ hợp từ hai hay nhiều loại vật liệu thành phần khác nhau, bao gồm",
+        "options": [
+          "kim loại màu và phi kim tự nhiên.",
+          "vật liệu cốt và vật liệu nền.",
+          "chất dẻo nhiệt và chất dẻo nhiệt rắn.",
+          "cao su lưu hoá và than hoạt tính."
+        ],
+        "ans": 1,
+        "exp": "Vật liệu composite được tổ hợp từ hai hay nhiều loại vật liệu thành phần khác nhau, trong đó bao gồm hai thành phần cơ bản là vật liệu cốt và vật liệu nền."
+      },
+      {
+        "id": "cn11_q59",
+        "num": 59,
+        "q": "Trong cấu trúc của vật liệu composite, thành phần đóng vai trò làm tăng độ bền cơ học cho vật liệu là",
+        "options": [
+          "vật liệu cốt.",
+          "vật liệu nền.",
+          "chất phụ gia hoá dẻo.",
+          "chất đóng rắn bề mặt."
+        ],
+        "ans": 0,
+        "exp": "Trong cấu trúc của vật liệu composite, vật liệu cốt có tác dụng tăng độ bền, còn vật liệu nền có tác dụng liên kết các vật liệu cốt lại với nhau."
+      },
+      {
+        "id": "cn11_q60",
+        "num": 60,
+        "q": "Trong cấu trúc của vật liệu composite, vật liệu nền đảm nhận vai trò chính nào sau đây?",
+        "options": [
+          "Tạo độ cứng tuyệt đối và chống lại tia phóng xạ.",
+          "Tăng khối lượng riêng của kết cấu sản phẩm.",
+          "Liên kết các vật liệu cốt lại với nhau.",
+          "Giúp vật liệu tự động biến đổi hình dạng theo nhiệt độ."
+        ],
+        "ans": 2,
+        "exp": "Theo định nghĩa trong sách giáo khoa, vật liệu nền trong composite có tác dụng liên kết vật liệu cốt lại với nhau tạo nên một khối đồng nhất."
+      },
+      {
+        "id": "cn11_q61",
+        "num": 61,
+        "q": "Trong ngành cơ khí động lực, vật liệu composite được sử dụng phổ biến để chế tạo bộ phận nào sau đây?",
+        "options": [
+          "Trục khuỷu và thanh truyền của động cơ đốt trong.",
+          "Vỏ máy bay, ô tô, tàu thuỷ.",
+          "Bạc lót ổ trượt và xéc măng dầu.",
+          "Thân bu-lông và đai ốc chịu lực kéo lớn."
+        ],
+        "ans": 1,
+        "exp": "Trong cơ khí động lực, vật liệu composite có độ bền cao, chống ăn mòn và khối lượng riêng nhỏ nên được dùng phổ biến để chế tạo vỏ máy bay, ô tô, tàu thuỷ."
+      },
+      {
+        "id": "cn11_q62",
+        "num": 62,
+        "q": "Loại vật liệu composite tiên tiến gồm hai hoặc nhiều thành phần được thiết kế để có sự thay đổi liên tục các tính chất của vật liệu trong không gian được gọi là",
+        "options": [
+          "vật liệu nano tinh thể.",
+          "hợp kim nhớ hình.",
+          "nhựa nhiệt rắn tái sinh.",
+          "vật liệu có cơ tính biến thiên (FGM)."
+        ],
+        "ans": 3,
+        "exp": "Vật liệu có cơ tính biến thiên (Functionally Graded Material - FGM) là loại vật liệu composite tiên tiến được thiết kế để có sự thay đổi liên tục các tính chất của vật liệu trong không gian bằng cách thay đổi dần phần thể tích hoặc cấu trúc vi mô."
+      },
+      {
+        "id": "cn11_q63",
+        "num": 63,
+        "q": "Loại vật liệu có khả năng ghi nhớ hình dạng ban đầu và khôi phục lại hình dạng đó khi bị biến dạng nhờ một quá trình cơ nhiệt thích hợp được gọi là",
+        "options": [
+          "vật liệu nano.",
+          "vật liệu composite.",
+          "hợp kim nhớ hình.",
+          "chất dẻo nhiệt rắn."
+        ],
+        "ans": 2,
+        "exp": "Hợp kim nhớ hình là loại vật liệu có thể ghi nhớ được hình dạng ban đầu của nó; khi bị biến dạng bởi ngoại lực sẽ khôi phục lại hình dạng ban đầu nhờ một quá trình cơ nhiệt thích hợp."
+      },
+      {
+        "id": "cn11_q64",
+        "num": 64,
+        "q": "Hợp kim nhớ hình điển hình và thông dụng nhất hiện nay là hợp kim nitinol, được cấu tạo từ hai kim loại chính gồm",
+        "options": [
+          "nhôm và đồng.",
+          "sắt và carbon.",
+          "nickel và titanium.",
+          "đồng và kẽm."
+        ],
+        "ans": 2,
+        "exp": "Loại hợp kim nhớ hình điển hình nhất hiện nay là nitinol, đây là hợp kim của hai kim loại nickel ( Ni ) và titanium ( Ti ). BÀI 7: KHÁI QUÁT VỀ GIA CÔNG CƠ KHÍ"
+      }
+    ],
+    "tf": [],
+    "short": []
+  },
+  {
+    "id": "bai7",
+    "shortTitle": "Bài 7",
+    "title": "Bài 7: Khái quát về gia công cơ khí",
+    "subtitle": "Ôn tập nội dung khái quát về gia công cơ khí theo tài liệu PDF. Có 16 câu ABCD và 0 câu Đúng/Sai.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "cn11_q65",
+        "num": 65,
+        "q": "Quá trình sử dụng máy móc, công cụ, công nghệ và áp dụng các nguyên lí vật lí để tạo ra các thành phẩm cơ khí từ vật liệu ban đầu được gọi là",
+        "options": [
+          "gia công cơ khí.",
+          "thiết kế cơ khí.",
+          "bảo dưỡng thiết bị cơ khí.",
+          "kiểm định cơ khí."
+        ],
+        "ans": 0,
+        "exp": "Gia công cơ khí là quá trình chế tạo ra sản phẩm cơ khí bằng cách sử dụng các máy móc, công cụ, công nghệ và áp dụng các nguyên lí vật lí để tạo ra các thành phẩm từ vật liệu ban đầu."
+      },
+      {
+        "id": "cn11_q66",
+        "num": 66,
+        "q": "Căn cứ vào công nghệ gia công, các phương pháp gia công cơ khí được chia thành hai nhóm chính gồm",
+        "options": [
+          "gia công cơ khí không phoi và gia công cơ khí có phoi.",
+          "gia công cơ khí truyền thống và gia công cơ khí hiện đại.",
+          "gia công kim loại và gia công phi kim loại.",
+          "gia công bằng tay và gia công bằng máy tự động."
+        ],
+        "ans": 0,
+        "exp": "Căn cứ vào công nghệ gia công gồm có: gia công cơ khí không phoi và gia công cơ khí có phoi (gia công cắt gọt). Nếu căn cứ theo lịch sử phát triển thì mới chia thành gia công truyền thống và gia công hiện đại."
+      },
+      {
+        "id": "cn11_q67",
+        "num": 67,
+        "q": "Quá trình gia công mà khối lượng vật liệu ban đầu vẫn được giữ nguyên, không có vật liệu thừa thải ra trong quá trình tạo hình được gọi là",
+        "options": [
+          "gia công cơ khí có phoi.",
+          "gia công cơ khí không phoi.",
+          "gia công cắt gọt kim loại.",
+          "gia công bằng tia laser."
+        ],
+        "ans": 1,
+        "exp": "Gia công cơ khí không phoi là quá trình gia công mà khối lượng vật liệu vẫn được giữ nguyên, không có vật liệu thừa thải ra ngoài."
+      },
+      {
+        "id": "cn11_q68",
+        "num": 68,
+        "q": "Nhóm các phương pháp nào sau đây đều thuộc phương pháp gia công cơ khí không phoi?",
+        "options": [
+          "Tiện, phay, bào, khoan.",
+          "Đúc, rèn, dập nóng, dập nguội, hàn.",
+          "Tiện, mài, xọc, doa.",
+          "Khoan, khoét, cưa, dũa."
+        ],
+        "ans": 1,
+        "exp": "Các phương pháp gia công không phoi chủ yếu gồm: đúc, rèn, dập nóng, dập nguội, cán, kéo, ép, hàn,... Các phương pháp như tiện, phay, bào, khoan, mài thuộc gia công có phoi."
+      },
+      {
+        "id": "cn11_q69",
+        "num": 69,
+        "q": "Quá trình gia công có một lượng vật liệu thừa được bóc tách và thải ra khỏi phôi được gọi là",
+        "options": [
+          "gia công cơ khí không phoi.",
+          "gia công biến dạng dẻo.",
+          "gia công cơ khí có phoi.",
+          "gia công đúc trong khuôn cát."
+        ],
+        "ans": 2,
+        "exp": "Gia công cơ khí có phoi (gia công cắt gọt) là quá trình gia công mà có một lượng vật liệu thừa (gọi là phoi) được hớt bỏ và thải ra ngoài."
+      },
+      {
+        "id": "cn11_q70",
+        "num": 70,
+        "q": "Nhóm các phương pháp nào sau đây đều thuộc phương pháp gia công cơ khí có phoi?",
+        "options": [
+          "Đúc áp lực, hàn hồ quang, rèn tự do.",
+          "Tiện, phay, bào, xọc, khoan, mài.",
+          "Cán tấm, dập vuốt, ép chảy kim loại.",
+          "Đúc mẫu chảy, hàn hơi, dập nguội."
+        ],
+        "ans": 1,
+        "exp": "Các phương pháp gia công có phoi thông thường gồm: tiện, phay, bào, xọc, khoan, doa, mài,..."
+      },
+      {
+        "id": "cn11_q71",
+        "num": 71,
+        "q": "Trong các công việc gia công cơ khí có phoi đơn giản, những dụng cụ cầm tay nào sau đây thường được sử dụng?",
+        "options": [
+          "Búa rèn, kìm cặp rèn.",
+          "Mỏ hàn, que hàn.",
+          "Cưa, dũa, cạo.",
+          "Khuôn đúc, xẻng rót kim loại."
+        ],
+        "ans": 2,
+        "exp": "Gia công có phoi có thể thực hiện trên các máy cắt kim loại hoặc tiến hành bằng các công cụ cầm tay như cưa, dũa, cạo,..."
+      },
+      {
+        "id": "cn11_q72",
+        "num": 72,
+        "q": "Phương pháp nào sau đây thuộc nhóm các phương pháp gia công cơ khí mới (hiện đại)?",
+        "options": [
+          "Gia công bằng tia laser.",
+          "Gia công tiện vạn năng.",
+          "Gia công đúc trong khuôn cát.",
+          "Gia công rèn tự do."
+        ],
+        "ans": 0,
+        "exp": "Các phương pháp gia công cơ khí mới gồm có: gia công bằng tia lửa điện, gia công bằng tia nước, gia công bằng siêu âm, gia công bằng tia laser,..."
+      },
+      {
+        "id": "cn11_q73",
+        "num": 73,
+        "q": "Nguyên tắc cốt lõi của các phương pháp gia công cơ khí có phoi là",
+        "options": [
+          "nung nóng chảy vật liệu rồi rót vào lòng khuôn để tạo hình sản phẩm.",
+          "hớt bỏ đi một lớp kim loại thừa ở bên ngoài hoặc bên trong của phôi cho đến khi đạt hình dạng, kích thước và độ nhẵn bề mặt cần thiết.",
+          "tác dụng ngoại lực làm biến dạng dẻo kim loại ở trạng thái nóng hoặc nguội.",
+          "nung nóng mép chi tiết đến trạng thái nóng chảy để liên kết chúng lại với nhau."
+        ],
+        "ans": 1,
+        "exp": "Nguyên tắc của gia công có phoi là hớt bỏ đi một lớp kim loại ở bên ngoài hoặc bên trong của phôi cho tới khi đạt được hình dạng, kích thước và độ nhẵn bề mặt cần thiết theo bản thiết kế."
+      },
+      {
+        "id": "cn11_q74",
+        "num": 74,
+        "q": "Nhận định nào sau đây là đúng khi so sánh khối lượng của sản phẩm hoàn thiện với khối lượng phôi ban đầu trong gia công cơ khí có phoi?",
+        "options": [
+          "Khối lượng chi tiết hoàn thiện luôn bằng đúng khối lượng phôi ban đầu.",
+          "Khối lượng chi tiết hoàn thiện luôn lớn hơn khối lượng phôi ban đầu do bị biến cứng.",
+          "Khối lượng chi tiết hoàn thiện luôn nhỏ hơn khối lượng phôi ban đầu do một phần vật liệu bị hớt bỏ tạo thành phoi.",
+          "Khối lượng có thể lớn hơn hoặc bằng tùy thuộc vào loại dao cắt gọt."
+        ],
+        "ans": 2,
+        "exp": "Trong gia công có phoi, một phần vật liệu thừa của phôi bị dao cắt gọt hớt bỏ và thải ra ngoài dưới dạng phoi, do đó khối lượng của chi tiết hoàn thiện luôn nhỏ hơn khối lượng của phôi ban đầu."
+      },
+      {
+        "id": "cn11_q75",
+        "num": 75,
+        "q": "So với các phương pháp gia công không phoi truyền thống (như đúc trong khuôn cát, rèn tự do), các phương pháp gia công không phoi chính xác như đúc áp lực, đúc theo mẫu chảy có ưu điểm nổi bật là",
+        "options": [
+          "sản phẩm đạt độ chính xác về kích thước và độ nhẵn bề mặt cao hơn, có thể dùng ngay làm thành phẩm.",
+          "chỉ áp dụng được cho vật liệu phi kim loại như cao su, nhựa.",
+          "chi phí chế tạo khuôn mẫu rẻ nhất và dễ làm thủ công nhất.",
+          "trong quá trình tạo hình vẫn thải ra một lượng lớn phoi kim loại."
+        ],
+        "ans": 0,
+        "exp": "Phần lớn gia công không phoi thông thường chỉ tạo ra phôi thô có độ nhẵn bề mặt thấp, tuy nhiên các phương pháp hiện đại như đúc áp lực, đúc chính xác theo mẫu nóng chảy, rèn khuôn chính xác cho sản phẩm có độ chính xác và độ nhẵn bề mặt cao."
+      },
+      {
+        "id": "cn11_q76",
+        "num": 76,
+        "q": "Điểm khác biệt căn bản giữa phương pháp gia công đúc và phương pháp gia công hàn là",
+        "options": [
+          "đúc nung chảy vật liệu rồi rót vào khuôn để tạo phôi/chi tiết mới, còn hàn nung chảy mép tiếp xúc để liên kết các chi tiết lại với nhau.",
+          "đúc thuộc nhóm gia công có phoi, còn hàn thuộc nhóm gia công không phoi.",
+          "đúc chỉ gia công được kim loại màu, còn hàn chỉ gia công được thép carbon.",
+          "đúc luôn tạo ra chi tiết có độ nhẵn bề mặt cao hơn mọi phương pháp hàn."
+        ],
+        "ans": 0,
+        "exp": "Đúc là nấu chảy vật liệu rồi rót vào khuôn có hình dạng của chi tiết; hàn là phương pháp nối ghép các phần tử rời rạc lại với nhau bằng cách nung nóng mép nối đến trạng thái chảy để tạo thành mối hàn. Cả hai phương pháp đều thuộc nhóm gia công không phoi."
+      },
+      {
+        "id": "cn11_q77",
+        "num": 77,
+        "q": "Trong quy trình chế tạo các chi tiết máy thông thường (như bánh răng, trục truyền), việc phối hợp giữa gia công không phoi và gia công có phoi được thực hiện theo trình tự hợp lí nào sau đây?",
+        "options": [
+          "Gia công có phoi để tạo hình sơ bộ, sau đó đúc hoặc rèn để hoàn thiện kích thước.",
+          "Gia công không phoi để tạo phôi thô ban đầu, sau đó gia công có phoi để đạt kích thước chính xác và độ nhẵn bóng theo yêu cầu.",
+          "Gia công mài tinh bề mặt trước, sau đó mới tiến hành rèn dập nóng để tạo hình dạng ngoài.",
+          "Chỉ sử dụng duy nhất một phương pháp gia công có phoi từ đầu đến cuối mà không cần tạo phôi."
+        ],
+        "ans": 1,
+        "exp": "Trong thực tế, sản phẩm của gia công không phoi thường là phôi (hình dạng thô, độ nhẵn thấp). Sau đó, phôi này được đưa qua các nguyên công gia công có phoi (tiện, phay, bào, mài,...) để hớt bỏ lượng dư, đạt kích thước chính xác và độ nhẵn bóng bề mặt theo bản thiết kế."
+      },
+      {
+        "id": "cn11_q78",
+        "num": 78,
+        "q": "Nhận định nào sau đây là đúng về đặc điểm của các phương pháp gia công cơ khí mới (tia laser, tia lửa điện, tia nước)?",
+        "options": [
+          "Có khả năng gia công các chi tiết có độ cứng rất cao hoặc biên dạng phức tạp mà phương pháp truyền thống khó thực hiện, tuy nhiên phạm vi áp dụng chỉ ở một số công việc nhất định.",
+          "Hoàn toàn thay thế toàn bộ các máy tiện, phay truyền thống trong tất cả các xưởng cơ khí hiện nay.",
+          "Không thể gia công được các loại vật liệu kim loại mà chỉ dùng cho phi kim loại.",
+          "Có năng suất cắt gọt cao gấp hàng trăm lần và chi phí đầu tư thiết bị luôn rẻ hơn máy cơ khí thông thường."
+        ],
+        "ans": 0,
+        "exp": "Các phương pháp gia công mới (tia lửa điện, laser, tia nước, siêu âm) có khả năng công nghệ đặc biệt như gia công vật liệu siêu cứng, chi tiết siêu mỏng hoặc hình dạng cực kì phức tạp, tuy nhiên phạm vi áp dụng chỉ trong một số lĩnh vực/công việc nhất định do chi phí thiết bị và công nghệ cao."
+      },
+      {
+        "id": "cn11_q79",
+        "num": 79,
+        "q": "Khi cần cắt tấm đệm cao su dày hoặc các vật liệu chất dẻo dễ bị biến tính hoặc biến dạng vì nhiệt, phương pháp gia công nào sau đây là phù hợp và tối ưu nhất?",
+        "options": [
+          "Gia công cắt bằng ngọn lửa khí hàn oxy - acetylen.",
+          "Gia công cắt bằng tia nước.",
+          "Gia công cắt gọt bằng máy bào kim loại.",
+          "Gia công bằng phương pháp đúc trong khuôn cát."
+        ],
+        "ans": 1,
+        "exp": "Cắt bằng tia nước sử dụng dòng nước áp lực siêu cao (có hoặc không có hạt mài) để cắt vật liệu mà không sinh nhiệt lớn tại vùng cắt, do đó rất tối ưu khi cắt các vật liệu phi kim loại như cao su, nhựa, vật liệu composite mà không làm cháy mép cắt hay làm biến tính vật liệu."
+      },
+      {
+        "id": "cn11_q80",
+        "num": 80,
+        "q": "Cho các phương pháp gia công sau: (1) Đúc áp lực, (2) Tiện ngoài, (3) Rèn dập nóng, (4) Phay rãnh then, (5) Mài phẳng, (6) Hàn hồ quang. Những phương pháp nào thuộc nhóm gia công cơ khí có phoi?",
+        "options": [
+          "(1), (3), (6).",
+          "(2), (4), (5).",
+          "(1), (2), (4).",
+          "(3), (5), (6)."
+        ],
+        "ans": 1,
+        "exp": "• Nhóm gia công không phoi gồm: (1) Đúc áp lực, (3) Rèn dập nóng, (6) Hàn hồ quang. • Nhóm gia công có phoi (cắt gọt kim loại) gồm: (2) Tiện ngoài, (4) Phay rãnh then, (5) Mài phẳng. BÀI 8: MỘT SỐ PHƯƠNG PHÁP GIA CÔNG CƠ KHÍ"
+      }
+    ],
+    "tf": [],
+    "short": []
+  },
+  {
+    "id": "bai8",
+    "shortTitle": "Bài 8",
+    "title": "Bài 8: Một số phương pháp gia công cơ khí",
+    "subtitle": "Ôn tập nội dung một số phương pháp gia công cơ khí theo tài liệu PDF. Có 10 câu ABCD và 5 câu Đúng/Sai.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "cn11_q81",
+        "num": 81,
+        "q": "Phương pháp gia công bằng cách rót kim loại lỏng vào lòng khuôn, sau khi nguội và kết tinh thu được sản phẩm có hình dạng và kích thước của lòng khuôn được gọi là",
+        "options": [
+          "gia công đúc.",
+          "gia công hàn.",
+          "gia công tiện.",
+          "gia công phay."
+        ],
+        "ans": 0,
+        "exp": "Đúc là phương pháp rót vật liệu lỏng vào khuôn, sau khi vật liệu lỏng nguội và định hình, người ta nhận được vật đúc có hình dạng và kích thước của lòng khuôn."
+      },
+      {
+        "id": "cn11_q82",
+        "num": 82,
+        "q": "Trong các phương pháp đúc kim loại, phương pháp được ứng dụng phổ biến và rộng rãi nhất trong sản xuất cơ khí là",
+        "options": [
+          "đúc li tâm.",
+          "đúc áp lực.",
+          "đúc trong khuôn cát.",
+          "đúc theo mẫu chảy."
+        ],
+        "ans": 2,
+        "exp": "Có nhiều phương pháp đúc như đúc trong khuôn cát, đúc trong khuôn mẫu chảy, đúc áp lực, đúc li tâm, đúc liên tục,... Trong đó, đúc trong khuôn cát là phương pháp đúc phổ biến nhất."
+      },
+      {
+        "id": "cn11_q83",
+        "num": 83,
+        "q": "Phương pháp nối các chi tiết kim loại lại với nhau bằng cách nung nóng vật liệu chỗ nối đến trạng thái chảy, sau khi vật liệu kết tinh sẽ tạo thành mối nối cố định được gọi là",
+        "options": [
+          "gia công hàn.",
+          "gia công đúc.",
+          "gia công rèn dập.",
+          "gia công khoan."
+        ],
+        "ans": 0,
+        "exp": "Hàn là phương pháp nối được các chi tiết lại với nhau bằng cách nung nóng vật liệu chỗ nối đến trạng thái chảy, sau khi vật liệu kết tinh sẽ tạo thành mối hàn."
+      },
+      {
+        "id": "cn11_q84",
+        "num": 84,
+        "q": "Trong phương pháp hàn hồ quang tay, nguồn nhiệt được sử dụng để làm nóng chảy kim loại tại vị trí hàn và que hàn là",
+        "options": [
+          "ngọn lửa khí cháy oxygen và acetylen.",
+          "tia lửa hồ quang điện.",
+          "chùm tia laser hội tụ.",
+          "phản ứng nhiệt nhôm."
+        ],
+        "ans": 1,
+        "exp": "Bản chất của hàn hồ quang là dùng nhiệt lượng của tia lửa hồ quang làm nóng chảy kim loại tại vị trí hàn và que hàn để tạo thành mối hàn."
+      },
+      {
+        "id": "cn11_q85",
+        "num": 85,
+        "q": "Dụng cụ cắt gọt thông dụng nhất được sử dụng trong phương pháp gia công khoan tạo lỗ là",
+        "options": [
+          "dao tiện đầu cong.",
+          "dao phay ngón.",
+          "mũi khoan ruột gà.",
+          "mũi taro ren."
+        ],
+        "ans": 2,
+        "exp": "Khoan là phương pháp gia công lỗ từ phôi trên máy khoan, máy tiện hoặc máy phay, máy doa,... Dụng cụ thông dụng nhất là mũi khoan ruột gà."
+      },
+      {
+        "id": "cn11_q86",
+        "num": 86,
+        "q": "Khi tiến hành gia công khoan trên máy khoan đứng, mũi khoan tham gia cùng lúc hai chuyển động nào sau đây?",
+        "options": [
+          "Chuyển động quay tròn và chuyển động tịnh tiến dọc trục.",
+          "Chuyển động lắc ngang và chuyển động quay tròn.",
+          "Chuyển động tịnh tiến ngang và chuyển động tịnh tiến dọc.",
+          "Chuyển động đứng yên và phôi chuyển động quay tròn."
+        ],
+        "ans": 0,
+        "exp": "Chuyển động chính khi khoan là chuyển động quay và chuyển động tịnh tiến. Trong quá trình khoan, mũi khoan tham gia cùng một lúc cả hai chuyển động đó."
+      },
+      {
+        "id": "cn11_q87",
+        "num": 87,
+        "q": "Phương pháp gia công tiện được thực hiện nhờ sự phối hợp của hai chuyển động cơ bản nào sau đây?",
+        "options": [
+          "Chuyển động quay tròn của phôi và chuyển động tịnh tiến của dao tiện.",
+          "Chuyển động quay tròn của dao tiện và chuyển động tịnh tiến của phôi.",
+          "Chuyển động quay tròn của cả dao tiện và phôi.",
+          "Chuyển động tịnh tiến của cả dao tiện và phôi."
+        ],
+        "ans": 0,
+        "exp": "Tiện là phương pháp gia công cắt gọt được thực hiện bằng sự phối hợp của hai chuyển động: chuyển động quay của phôi (chuyển động cắt chính) và chuyển động tịnh tiến của dao (chuyển động tiến dao)."
+      },
+      {
+        "id": "cn11_q88",
+        "num": 88,
+        "q": "Máy tiện vạn năng có khả năng công nghệ đặc trưng là chuyên dùng để gia công các bề mặt",
+        "options": [
+          "mặt phẳng lớn và các rãnh chữ T.",
+          "tròn xoay bên ngoài và bên trong (mặt trụ, mặt côn, ren,...).",
+          "mặt cong không gian ba chiều phức tạp.",
+          "tấm mỏng bằng phương pháp biến dạng dẻo."
+        ],
+        "ans": 1,
+        "exp": "Gia công trên máy tiện có thể tiện được các mặt tròn xoay bên ngoài và bên trong, mặt đầu, mặt côn ngoài và côn trong, các mặt tròn xoay định hình, các loại ren ngoài và ren trong."
+      },
+      {
+        "id": "cn11_q89",
+        "num": 89,
+        "q": "Trong phương pháp gia công phay, hai chuyển động làm việc cơ bản bao gồm",
+        "options": [
+          "chuyển động quay tròn của dao phay và chuyển động tịnh tiến của phôi.",
+          "chuyển động quay tròn của phôi và chuyển động tịnh tiến của dao phay.",
+          "chuyển động tịnh tiến của cả dao phay và phôi theo phương đứng.",
+          "chuyển động quay tròn đồng thời của cả dao phay và phôi."
+        ],
+        "ans": 0,
+        "exp": "Phay là phương pháp gia công cắt gọt được thực hiện bằng sự phối hợp của hai chuyển động: chuyển động quay tròn của dao phay và chuyển động tịnh tiến của phôi theo các phương (dọc, ngang, thẳng đứng)."
+      },
+      {
+        "id": "cn11_q90",
+        "num": 90,
+        "q": "Dạng bề mặt nào sau đây là bề mặt gia công điển hình nhất của máy phay?",
+        "options": [
+          "Mặt trụ tròn xoay ngoài của các trục truyền động dài.",
+          "Mặt côn ngoài và mặt cầu bi.",
+          "Mặt phẳng và các loại rãnh (rãnh chữ nhật, rãnh chữ T, rãnh then).",
+          "Lỗ ren có đường kính siêu nhỏ."
+        ],
+        "ans": 2,
+        "exp": ""
+      }
+    ],
+    "tf": [
+      {
+        "id": "cn11_tf91",
+        "num": 91,
+        "stem": "Một phân xưởng cơ khí nhận nhiệm vụ chế tạo thân hộp giảm tốc bằng vật liệu gang xám. Để tạo phôi cho chi tiết có kết cấu dạng hộp và nhiều khoang rỗng phức tạp này, kĩ sư công nghệ lựa chọn phương pháp đúc trong khuôn cát.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Đúc là phương pháp chế tạo phôi bằng cách nấu chảy vật liệu rồi rót vào lòng khuôn có hình dạng và kích thước của vật đúc.",
+            "ans": true,
+            "exp": "Theo SGK (trang 37), đúc là phương pháp rót vật liệu lỏng vào khuôn, sau khi vật liệu lỏng nguội và định hình sẽ nhận được vật đúc có hình dạng và kích thước của lòng khuôn."
+          },
+          {
+            "key": "b",
+            "text": "Khuôn cát để đúc gồm hai nửa khuôn (khuôn trên và khuôn dưới); để tạo ra các phần rỗng bên trong chi tiết đúc, người ta phải đặt thêm lõi (ruột) vào trong lòng khuôn trước khi rót kim loại lỏng.",
+            "ans": true,
+            "exp": "Theo SGK (trang 37 – 38), khuôn đúc cát gồm nửa khuôn trên và nửa khuôn dưới; để tạo được các khoang rỗng hoặc lỗ bên trong vật đúc, người ta phải tạo và đặt lõi (ruột) vào vị trí tương ứng trong khuôn."
+          },
+          {
+            "key": "c",
+            "text": "Phương pháp đúc trong khuôn cát luôn tạo ra các chi tiết có độ chính xác kích thước và độ nhẵn bóng bề mặt rất cao, có thể đưa vào lắp ráp sử dụng ngay mà không cần gia công cắt gọt bổ sung.",
+            "ans": false,
+            "exp": "Đúc trong khuôn cát có độ chính xác kích thước và độ nhẵn bóng bề mặt thấp, vật đúc thường chỉ đóng vai trò là phôi thô và phải qua các nguyên công gia công cắt gọt (tiện, phay, bào, mài) để đạt độ chính xác yêu cầu."
+          },
+          {
+            "key": "d",
+            "text": "Khi chế tạo mẫu đúc (bằng gỗ hoặc nhôm) để tạo lòng khuôn, kích thước của mẫu đúc cần được làm nhỏ hơn kích thước danh nghĩa của chi tiết trên bản vẽ để trừ hao độ giãn nở nhiệt của hỗn hợp cát đúc.",
+            "ans": false,
+            "exp": "Khi kim loại nguội và kết tinh sẽ xảy ra hiện tượng co ngót thể tích, đồng thời chi tiết đúc cần có lượng dư để gia công cắt gọt sau này. Do đó, kích thước của mẫu đúc bắt buộc phải làm lớn hơn kích thước chi tiết danh nghĩa trên bản vẽ."
+          }
+        ]
+      },
+      {
+        "id": "cn11_tf92",
+        "num": 92,
+        "stem": "Trong quá trình chế tạo kết cấu khung nhà xưởng và các bồn chứa công nghiệp bằng thép carbon, người thợ tiến hành liên kết các dầm thép định hình và tấm thép dày bằng phương pháp hàn hồ quang tay.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Hàn là phương pháp nối các chi tiết kim loại lại với nhau bằng cách nung nóng vật liệu chỗ nối đến trạng thái chảy, sau khi vật liệu kết tinh sẽ tạo thành mối hàn cố định.",
+            "ans": true,
+            "exp": "Theo SGK (trang 39), hàn là phương pháp nối các chi tiết kim loại bằng cách nung nóng vật liệu chỗ nối đến trạng thái chảy, sau khi kết tinh tạo thành mối hàn."
+          },
+          {
+            "key": "b",
+            "text": "Trong quá trình hàn hồ quang tay, lớp thuốc bọc ngoài que hàn khi cháy sẽ tạo ra lớp khí và xỉ hàn lỏng phủ lên vũng hàn để bảo vệ kim loại nóng chảy không bị oxi hoá bởi không khí xung quanh.",
+            "ans": true,
+            "exp": "Thuốc bọc que hàn ngoài tác dụng duy trì hồ quang cháy ổn định còn có vai trò phân huỷ tạo ra môi trường khí bảo vệ và lớp xỉ hàn phủ trên bề mặt vũng hàn, ngăn cản oxygen và nitrogen trong không khí xâm nhập làm giảm chất lượng mối hàn."
+          },
+          {
+            "key": "c",
+            "text": "Sau khi nguội, mối hàn hồ quang luôn có tổ chức kim loại và cơ tính hoàn toàn đồng nhất với kim loại cơ bản của phôi, không bao giờ xuất hiện ứng suất dư hay nguy cơ nứt nẻ, cong vênh chi tiết.",
+            "ans": false,
+            "exp": "Vùng kim loại gần mối hàn bị nung nóng cục bộ ở nhiệt độ cao rồi nguội nhanh với tốc độ không đều, dẫn đến tổ chức kim loại bị biến đổi, dễ sinh ra ứng suất nhiệt dư gây nứt hoặc làm cong vênh kết cấu hàn."
+          },
+          {
+            "key": "d",
+            "text": "Khi hàn đối đầu hai tấm thép có chiều dày lớn (trên 6 mm), để mối hàn ngấu đều suốt chiều dày và hạn chế biến dạng cong vênh, người thợ nên vát mép liên kết hình chữ V hoặc chữ X và tiến hành hàn nhiều lớp thay vì hàn một đường liên tục từ một phía.",
+            "ans": true,
+            "exp": "Đối với thép tấm dày, việc vát mép chữ V hoặc chữ X giúp hồ quang tiếp cận được đáy liên kết, hàn nhiều lớp đối xứng giúp mối hàn ngấu sâu hoàn toàn và cân bằng ứng suất co ngót, giảm tối đa hiện tượng cong vênh."
+          }
+        ]
+      },
+      {
+        "id": "cn11_tf93",
+        "num": 93,
+        "stem": "Một công nhân vận hành máy khoan đứng tại xưởng cơ khí để gia công tạo các lỗ thông suốt có đường kính lớn và chiều sâu lớn trên các tấm phôi thép carbon.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Khoan là phương pháp gia công tạo lỗ từ phôi kim loại, trong đó dụng cụ cắt gọt thông dụng nhất là mũi khoan ruột gà.",
+            "ans": true,
+            "exp": "Theo SGK (trang 40), khoan là phương pháp gia công tạo lỗ trên phôi; dụng cụ cắt gọt thông dụng nhất là mũi khoan ruột gà."
+          },
+          {
+            "key": "b",
+            "text": "Khi máy khoan đứng hoạt động, mũi khoan tham gia đồng thời hai chuyển động: chuyển động quay tròn xung quanh trục của nó (chuyển động cắt chính) và chuyển động tịnh tiến dọc trục đi xuống (chuyển động tiến dao).",
+            "ans": true,
+            "exp": "Theo SGK (trang 40), chuyển động chính khi khoan là chuyển động quay tròn của mũi khoan, chuyển động tịnh tiến dọc trục của mũi khoan là chuyển động tiến dao."
+          },
+          {
+            "key": "c",
+            "text": "Khi khoan các lỗ có chiều sâu lớn (khoan lỗ sâu), người thợ cần nhấn tay quay tiến dao liên tục với lực lớn nhất có thể và tuyệt đối không được rút mũi khoan lên cho đến khi khoan thủng đáy lỗ để tránh làm mòn lưỡi cắt.",
+            "ans": false,
+            "exp": "Khi khoan lỗ sâu, phoi thoát ra rất khó khăn và nhiệt cắt tăng cao. Người vận hành phải nhấc mũi khoan lên ngắt quãng nhiều lần để thoát phoi ra ngoài và tra dung dịch trơn nguội; nếu ấn tiến dao liên tục sẽ gây kẹt phoi, quá nhiệt dẫn đến gãy mũi khoan."
+          },
+          {
+            "key": "d",
+            "text": "Để gia công một lỗ suốt có đường kính lớn (ví dụ 28mm ) trên tấm thép dày đảm bảo an toàn và giảm lực cắt cho máy, biện pháp công nghệ hợp lí là khoan mồi trước một lỗ dẫn hướng nhỏ (ví dụ 8mm đến 10mm ), sau đó mới tiến hành khoan mở rộng bằng mũi khoan 28mm .",
+            "ans": true,
+            "exp": "Mũi khoan đường kính lớn có phần lưỡi cắt ngang (đỉnh mũi khoan) rất rộng làm tăng lực cản cắt dọc trục rất lớn; việc khoan mồi một lỗ nhỏ trước sẽ triệt tiêu lực cản tại đỉnh tâm, giúp mũi khoan lớn định tâm chính xác, cắt nhẹ nhàng và bảo vệ máy khoan."
+          }
+        ]
+      },
+      {
+        "id": "cn11_tf94",
+        "num": 94,
+        "stem": "Một kĩ thuật viên tiến hành gia công một chi tiết trục truyền động hai bậc có đoạn côn ngoài trên máy tiện vạn năng từ phôi thanh thép tròn đặc.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Tiện là phương pháp gia công cắt gọt tạo hình bề mặt tròn xoay, trong đó chuyển động quay tròn của phôi là chuyển động cắt chính, chuyển động tịnh tiến của dao tiện là chuyển động tiến dao.",
+            "ans": true,
+            "exp": "Theo SGK (trang 41), tiện được thực hiện bằng sự phối hợp của chuyển động quay của phôi (chuyển động cắt chính) và chuyển động tịnh tiến của dao (chuyển động tiến dao)."
+          },
+          {
+            "key": "b",
+            "text": "Chế độ cắt khi tiện được xác định bởi ba thông số cơ bản gồm: vận tốc cắt Vc (m/phút), lượng chạy dao S (mm/vòng) và chiều sâu cắt t (mm).",
+            "ans": true,
+            "exp": "Theo SGK (trang 43), ba thông số của chế độ cắt khi tiện gồm có: vận tốc cắt Vc , lượng chạy dao S và chiều sâu cắt t ."
+          },
+          {
+            "key": "c",
+            "text": "Khi thực hiện nguyên công tiện khỏa mặt phẳng đầu của đoạn trục, người thợ cần điều khiển dao tiện thực hiện chuyển động tịnh tiến dọc song song với đường tâm của trục phôi.",
+            "ans": false,
+            "exp": "Tiện khỏa mặt đầu đòi hỏi dao tiện phải di chuyển vuông góc với đường tâm trục phôi (chuyển động tiến dao ngang); nếu dao di chuyển song song với tâm trục (tiến dao dọc) thì đó là tiện mặt trụ ngoài."
+          },
+          {
+            "key": "d",
+            "text": "Để tiện một đoạn côn ngoài ngắn có góc dốc  = 20 so với tâm trục phôi trên máy tiện vạn năng, thao tác kĩ thuật phù hợp là nới ốc hãm, xoay bàn trượt dao trên một góc đúng bằng 20  rồi dùng tay quay bàn trượt dao trên để tiến dao xiên theo đường sinh mặt côn.",
+            "ans": true,
+            "exp": "Phương pháp tiện mặt côn ngắn thông dụng và chính xác nhất trên máy tiện vạn năng là xoay bàn trượt dao trên một góc bằng đúng nửa góc đỉnh côn (góc dốc  ) so với tâm máy, sau đó quay bàn trượt dao trên bằng tay để dao tịnh tiến theo đường sinh của mặt nón côn."
+          }
+        ]
+      },
+      {
+        "id": "cn11_tf95",
+        "num": 95,
+        "stem": "Trong phân xưởng cơ khí, người thợ tiến hành gia công rãnh then và khỏa các bề mặt phẳng trên thân chi tiết máy bằng phương pháp phay.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Phay là phương pháp gia công cắt gọt được thực hiện bằng sự phối hợp của chuyển động quay tròn của dao phay (chuyển động cắt chính) và chuyển động tịnh tiến của phôi (chuyển động tiến dao).",
+            "ans": true,
+            "exp": "Theo SGK (trang 43), phay là phương pháp cắt gọt thực hiện bằng chuyển động quay của dao phay (chuyển động chính) và chuyển động tịnh tiến của phôi theo các phương."
+          },
+          {
+            "key": "b",
+            "text": "Khả năng công nghệ đặc trưng của phương pháp phay là chuyên gia công các mặt phẳng, rãnh chữ nhật, rãnh chữ T và các mặt định hình, khác với máy tiện chuyên tạo bề mặt tròn xoay.",
+            "ans": true,
+            "exp": "Theo SGK (trang 44), máy phay có khả năng gia công các mặt phẳng, rãnh chữ nhật, rãnh then, rãnh chữ T, rãnh định hình,..."
+          },
+          {
+            "key": "c",
+            "text": "Khác với dao tiện là dụng cụ cắt một lưỡi, dao phay là dụng cụ cắt có nhiều lưỡi cắt (nhiều răng cắt) cùng tham gia cắt gọt ngắt quãng trong quá trình dao quay.",
+            "ans": true,
+            "exp": "Dao tiện là dụng cụ cắt một lưỡi cắt; dao phay là dụng cụ cắt nhiều răng (nhiều lưỡi cắt), mỗi răng của dao phay đóng vai trò như một lưỡi cắt đơn cắt phoi ngắt quãng khi dao quay."
+          },
+          {
+            "key": "d",
+            "text": "Để gia công một rãnh then bằng dạng kín (rãnh then nằm lọt bên trong thân trục, bị chặn kín ở cả hai đầu) trên trục thép, người thợ nên sử dụng dao phay đĩa ba mặt cắt trên máy phay nằm ngang thay vì dùng dao phay ngón trên máy phay đứng.",
+            "ans": false,
+            "exp": "Dao phay đĩa có biên dạng tròn lớn nên chỉ có thể phay rãnh then hở (thông suốt ra đầu trục); đối với rãnh then kín bị chặn hai đầu, bắt buộc phải dùng dao phay ngón (dao phay trụ đứng) để ăn sâu từ trên xuống và chạy dọc theo chiều dài rãnh. BÀI 9: QUY TRÌNH CÔNG NGHỆ GIA CÔNG CHI TIẾT"
+          }
+        ]
+      }
+    ],
+    "short": []
+  },
+  {
+    "id": "bai9",
+    "shortTitle": "Bài 9",
+    "title": "Bài 9: Quy trình công nghệ gia công chi tiết",
+    "subtitle": "Ôn tập nội dung quy trình công nghệ gia công chi tiết theo tài liệu PDF. Có 10 câu ABCD và 0 câu Đúng/Sai.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "cn11_q96",
+        "num": 96,
+        "q": "Trong quy trình chế tạo cơ khí, việc lập quy trình công nghệ gia công chi tiết được tiến hành sau khi đã có tài liệu nào sau đây?",
+        "options": [
+          "Bản vẽ kĩ thuật của chi tiết.",
+          "Phôi liệu đã được gia công hoàn thiện.",
+          "Báo cáo kiểm định chất lượng sản phẩm.",
+          "Hợp đồng bảo hành của thiết bị."
+        ],
+        "ans": 0,
+        "exp": "Theo SGK Công nghệ 11 (trang 45), lập quy trình công nghệ gia công chi tiết là một phần của quy trình chế tạo cơ khí, được thực hiện sau khi đã có bản vẽ kĩ thuật của chi tiết."
+      },
+      {
+        "id": "cn11_q97",
+        "num": 97,
+        "q": "Quy trình lập quy trình công nghệ gia công chi tiết cơ khí bao gồm mấy bước chính?",
+        "options": [
+          "2 bước.",
+          "3 bước.",
+          "5 bước.",
+          "6 bước."
+        ],
+        "ans": 1,
+        "exp": "Để lập quy trình công nghệ gia công chi tiết có 3 bước chính: Bước 1: Tìm hiểu chi tiết cần gia công, xác định dạng sản xuất. Bước 2: Chọn phôi và phương pháp chế tạo phôi. Bước 3: Xác định trình tự các bước gia công chi tiết."
+      },
+      {
+        "id": "cn11_q98",
+        "num": 98,
+        "q": "Trong các bước lập quy trình công nghệ gia công chi tiết, công việc lựa chọn thiết bị, đồ gá, dụng cụ gia công, tính toán lượng dư gia công và chế độ cắt thuộc bước nào sau đây?",
+        "options": [
+          "Tìm hiểu chi tiết cần gia công.",
+          "Xác định dạng sản xuất.",
+          "Chọn phôi và phương pháp chế tạo phôi.",
+          "Xác định trình tự các bước gia công chi tiết."
+        ],
+        "ans": 3,
+        "exp": "Theo SGK Công nghệ 11 (trang 45), trong Bước 3 (Xác định trình tự các bước gia công chi tiết), người thiết kế cần lựa chọn thiết bị, đồ gá, dụng cụ gia công, tính toán lượng dư gia công, chế độ cắt và tính toán thời gian gia công."
+      },
+      {
+        "id": "cn11_q99",
+        "num": 99,
+        "q": "Một cơ sở cơ khí nhận đơn đặt hàng chế tạo 2 chi tiết mặt bích bằng thép theo bản vẽ kĩ thuật. Chi tiết này được xếp vào dạng sản xuất nào sau đây?",
+        "options": [
+          "Sản xuất đơn chiếc.",
+          "Sản xuất hàng loạt nhỏ.",
+          "Sản xuất hàng loạt lớn.",
+          "Sản xuất hàng khối."
+        ],
+        "ans": 0,
+        "exp": "Theo ví dụ thực tế trong SGK (trang 46), với số lượng sản phẩm gia công rất ít (2 chi tiết), dạng sản xuất được xác định là sản xuất đơn chiếc."
+      },
+      {
+        "id": "cn11_q100",
+        "num": 100,
+        "q": "Khi chọn phôi dạng thanh tròn đặc để gia công một chi tiết trục bậc có chiều dài tổng thể là L và đường kính bậc lớn nhất là Dmax , kích thước của phôi ban đầu bắt buộc phải thoả mãn điều kiện nào sau đây?",
+        "options": [
+          "Đường kính phôi Dphôi  Dmax và chiều dài phôi Lphôi = L .",
+          "Đường kính phôi Dphôi  Dmax và chiều dài phôi Lphôi  L .",
+          "Đường kính phôi Dphôi = Dmax và chiều dài phôi Lphôi  L .",
+          "Đường kính phôi Dphôi = Dmax và chiều dài phôi Lphôi = L ."
+        ],
+        "ans": 1,
+        "exp": "Theo SGK (trang 46), đường kính của phôi phải lớn hơn đường kính lớn nhất của chi tiết ( Dphôi  Dmax ) và chiều dài của phôi phải lớn hơn chiều dài chi tiết ( Lphôi  L ) để đảm bảo có đủ lượng dư gia công cho việc cắt gọt và khỏa mặt đầu."
+      },
+      {
+        "id": "cn11_q101",
+        "num": 101,
+        "q": "Mục đích chính của việc chọn kích thước phôi ban đầu lớn hơn kích thước danh nghĩa của chi tiết hoàn thiện là",
+        "options": [
+          "để bù trừ cho sự co ngót thể tích của vật liệu khi làm việc ở nhiệt độ phòng.",
+          "đảm bảo có đủ lượng dư gia công để hớt bỏ lớp kim loại bề mặt thô, đạt kích thước chính xác và độ nhẵn bóng theo yêu cầu.",
+          "giúp phôi có khối lượng lớn hơn để máy tiện quay nhanh hơn.",
+          "giảm bớt thời gian gia công cắt gọt và tiết kiệm dung dịch trơn nguội."
+        ],
+        "ans": 1,
+        "exp": "Lớp kim loại thừa trên phôi ban đầu gọi là lượng dư gia công. Kích thước phôi phải lớn hơn chi tiết để dao cắt có thể bóc tách lớp bề mặt thô, khử sai số hình học ban đầu và gia công đạt kích thước chính xác cũng như độ nhẵn bề mặt yêu cầu trên bản vẽ."
+      },
+      {
+        "id": "cn11_q102",
+        "num": 102,
+        "q": "Trong quy trình gia công tiện chi tiết mặt bích có vai bậc vuông góc giữa hai đoạn trục có đường kính khác nhau, loại dao tiện phù hợp nhất để tiện trụ ngoài kết hợp tiện góc vai bậc là",
+        "options": [
+          "dao vai.",
+          "dao tiện ren.",
+          "dao cắt đứt.",
+          "dao tiện rãnh trong."
+        ],
+        "ans": 0,
+        "exp": "Dao vai có góc định hình lưỡi cắt chính thích hợp để vừa tiện mặt trụ ngoài, vừa tiến dao khỏa mặt đầu vai bậc tạo thành góc chuyển bậc vuông vắn, chính xác theo bản vẽ thiết kế (SGK trang 46 - 47)."
+      },
+      {
+        "id": "cn11_q103",
+        "num": 103,
+        "q": "Khi gia công chi tiết tròn xoay (như trục, đĩa, mặt bích) trên máy tiện vạn năng, nguyên công đầu tiên thường là tiện (khoả) mặt đầu phôi nhằm mục đích chủ yếu nào sau đây?",
+        "options": [
+          "Tạo mặt phẳng chuẩn định vị sạch, phẳng và xác định mốc kích thước chiều dài cho các bước gia công tiếp theo.",
+          "Cắt đứt hoàn toàn phôi thừa ngay từ đầu để giảm tải trọng cho máy tiện.",
+          "Làm tăng độ cứng bề mặt phôi bằng phương pháp biến cứng nguội.",
+          "Giảm đường kính ngoài của phôi xuống ngay kích thước nhỏ nhất."
+        ],
+        "ans": 0,
+        "exp": "Tiện khỏa mặt phẳng đầu trước tiên giúp bóc đi lớp vật liệu gồ ghề, không bằng phẳng ở đầu thanh phôi cán nóng, từ đó tạo ra một mặt phẳng chuẩn định vị hình học chính xác để đo đạc và khống chế kích thước chiều dài cho các bậc trục tiếp theo."
+      },
+      {
+        "id": "cn11_q104",
+        "num": 104,
+        "q": "Trong quá trình gia công tiện các bề mặt liên tiếp ở cùng một phía của chi tiết (như tiện khỏa mặt đầu, tiện trụ ngoài và vát mép), người thợ cần giữ nguyên việc gá đặt phôi trên mâm cặp nhằm mục đích gì?",
+        "options": [
+          "Tiết kiệm điện năng tiêu thụ cho động cơ trục chính.",
+          "Tránh phát sinh sai số gá đặt, đảm bảo độ đồng tâm và độ vuông góc giữa các bề mặt gia công.",
+          "Tránh làm mòn các chấu kẹp của mâm cặp máy tiện.",
+          "Giúp phôi nguội tự nhiên mà không cần dung dịch bôi trơn làm nguội."
+        ],
+        "ans": 1,
+        "exp": "Theo mục thông tin bổ sung SGK (trang 48), trong quá trình gia công cần giữ nguyên máy tiện và vị trí gá đặt, đồng thời kẹp chặt phôi nhằm tránh sai số do tháo ra gá lại nhiều lần, qua đó đảm bảo độ đồng tâm giữa các mặt trụ và độ vuông góc giữa mặt đầu với tâm trục."
+      },
+      {
+        "id": "cn11_q105",
+        "num": 105,
+        "q": "Tiêu chuẩn cốt lõi để đánh giá một quy trình công nghệ gia công chi tiết cơ khí được coi là hợp lí và tối ưu là",
+        "options": [
+          "sử dụng nhiều loại máy móc đắt tiền và nhiều bậc thợ tham gia nhất.",
+          "chỉ gia công bằng các dụng cụ cầm tay thủ công để tiết kiệm chi phí máy móc.",
+          "bảo đảm chất lượng sản phẩm theo đúng yêu cầu kĩ thuật của bản vẽ với chi phí ít nhất và năng suất cao.",
+          "chọn phôi có kích thước lớn gấp nhiều lần kích thước chi tiết để lượng phoi thải ra là tối đa."
+        ],
+        "ans": 2,
+        "exp": "Theo định nghĩa mục I SGK (trang 45), mục đích của việc lập quy trình công nghệ là chọn phương án gia công phù hợp nhất để đảm bảo chất lượng sản phẩm theo đúng yêu cầu kĩ thuật của bản vẽ, đạt năng suất cao, chi phí ít nhất và đem lại hiệu quả kinh tế tối ưu. BÀI 10: DỰ ÁN: CHẾ TẠO SẢN PHẨM BẰNG PHƯƠNG PHÁP GIA CÔNG CẮT GỌT"
+      }
+    ],
+    "tf": [],
+    "short": []
+  },
+  {
+    "id": "bai10",
+    "shortTitle": "Bài 10",
+    "title": "Bài 10: Dự án: Chế tạo sản phẩm bằng phương pháp gia công cắt gọt",
+    "subtitle": "Ôn tập nội dung dự án: chế tạo sản phẩm bằng phương pháp gia công cắt gọt theo tài liệu PDF. Có 2 câu ABCD và 0 câu Đúng/Sai.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "cn11_q106",
+        "num": 106,
+        "q": "Trong dự án chế tạo giá móc treo chìa khoá từ một tấm phôi kim loại phẳng hình chữ nhật ban đầu, sau khi vạch dấu xong, tiến trình công nghệ yêu cầu phải tiến hành bước \"Khoan và taro các lỗ vít\" trước khi thực hiện bước \"Gia công cắt cưa và dũa đường bao biên dạng\". Lí do kỹ thuật quan trọng nhất của việc sắp xếp thứ tự này là gì?",
+        "options": [
+          "Tận dụng các cạnh thẳng và góc vuông ban đầu của tấm phôi phẳng làm mặt chuẩn định vị để xác định tâm lỗ chính xác, đồng thời giúp việc kẹp chặt phôi trên ê tô hoặc bàn khoan được vững chắc và an toàn hơn.",
+          "Giúp giảm bớt chiều dày tổng thể của tấm phôi kim loại trước khi đưa sang cưa đường bao biên dạng.",
+          "Vì dụng cụ taro ren bắt buộc chỉ hoạt động được khi toàn bộ các cạnh của phôi còn nguyên dạng hình hộp chữ nhật.",
+          "Để làm tăng nhiệt độ của tấm phôi, giúp cho kim loại mềm hơn để quá trình cưa và dũa đường bao sau đó diễn ra nhanh hơn."
+        ],
+        "ans": 0,
+        "exp": "Khi phôi còn nguyên dạng tấm chữ nhật phẳng ban đầu, các cạnh thẳng vuông góc là mặt phẳng chuẩn định vị tốt nhất để đo đạc, vạch dấu tâm lỗ chính xác, đồng thời việc kẹp chặt bề mặt phẳng trên ê tô máy khoan rất chắc chắn và an toàn. Nếu cắt cưa đường bao uốn lượn trước, phôi sẽ mất đi các mặt chuẩn hình học, rất khó kẹp chặt và dễ làm lệch tâm lỗ khi khoan."
+      },
+      {
+        "id": "cn11_q107",
+        "num": 107,
+        "q": "Khi tiến hành gia công tạo ren trong cho các lỗ bắt vít của giá móc treo bằng bộ taro quay tay, quy tắc thao tác chuẩn kỹ thuật là người thao tác quay tay quay thuận chiều kim đồng hồ khoảng từ 1 vòng đến 2 vòng thì phải quay ngược lại khoảng nửa vòng. Mục đích kỹ thuật của thao tác quay ngược lại này là gì?",
+        "options": [
+          "Bẻ gãy phoi kim loại và giúp phoi thoát ra ngoài theo các rãnh dọc của mũi taro, tránh hiện tượng nghẹt phoi gây kẹt hoặc gãy mũi taro trong lỗ ren.",
+          "Giúp làm nguội mũi taro một cách tự nhiên mà không cần tra thêm dầu mỡ bôi trơn.",
+          "Làm tăng đường kính ngoài của lỗ ren lên gấp đôi so với đường kính thiết kế ban đầu.",
+          "Nén chặt các đỉnh ren kim loại lại với nhau để ren đạt độ cứng tối đa."
+        ],
+        "ans": 0,
+        "exp": "Khi taro cắt gọt kim loại trong lỗ kín, phoi kim loại liên tục bị cuộn lại ở đáy rãnh. Thao tác quay ngược tay quay nửa vòng có tác dụng bẻ gãy phoi thừa để phoi vụn rơi ra ngoài qua các rãnh xoắn, ngăn ngừa tình trạng kẹt cứng phoi làm vặn xoắn và gãy mũi taro bên trong lỗ ren. BÀI 11: QUÁ TRÌNH SẢN XUẤT CƠ KHÍ"
+      }
+    ],
+    "tf": [],
+    "short": []
+  },
+  {
+    "id": "bai11",
+    "shortTitle": "Bài 11",
+    "title": "Bài 11: Quá trình sản xuất cơ khí",
+    "subtitle": "Ôn tập nội dung quá trình sản xuất cơ khí theo tài liệu PDF. Có 10 câu ABCD và 5 câu Đúng/Sai.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "cn11_q108",
+        "num": 108,
+        "q": "Nhóm các phương pháp chế tạo phôi bằng cách sử dụng ngoại lực tác dụng lên kim loại ở trạng thái nóng hoặc nguội làm cho kim loại biến dạng dẻo để đạt được hình dạng và kích thước mong muốn được gọi là",
+        "options": [
+          "gia công áp lực.",
+          "gia công đúc.",
+          "gia công hàn.",
+          "gia công cắt gọt."
+        ],
+        "ans": 0,
+        "exp": "Gia công áp lực (như rèn tự do, rèn khuôn, dập thể tích, dập tấm, cán, kéo) là phương pháp dùng ngoại lực làm kim loại biến dạng dẻo ở trạng thái nóng hoặc nguội để tạo thành phôi hoặc sản phẩm có hình dạng và kích thước theo yêu cầu mà không làm đứt gãy tính liên tục của vật liệu."
+      },
+      {
+        "id": "cn11_q109",
+        "num": 109,
+        "q": "Trong giai đoạn gia công tạo hình sản phẩm cơ khí bằng phương pháp cắt gọt, dụng cụ cắt nào sau đây thuộc nhóm dụng cụ cắt có lưỡi cắt xác định?",
+        "options": [
+          "Đá mài gốm.",
+          "Giấy ráp (giấy nhám).",
+          "Bột mài kim cương.",
+          "Dao tiện."
+        ],
+        "ans": 3,
+        "exp": "Các dụng cụ cắt gọt thông thường như dao tiện, dao phay, dao bào, mũi khoan là dụng cụ có hình học và số lượng lưỡi cắt xác định. Ngược lại, đá mài, giấy ráp là dụng cụ cắt gọt có lưỡi cắt không xác định do vô số hạt mài phân bố ngẫu nhiên tạo nên."
+      },
+      {
+        "id": "cn11_q110",
+        "num": 110,
+        "q": "Khâu cuối cùng trong quy trình sản xuất cơ khí nhằm bảo vệ sản phẩm không bị va đập, trầy xước, ẩm ướt hay ăn mòn trong quá trình vận chuyển và lưu kho là",
+        "options": [
+          "gia công tạo hình.",
+          "xử lí bề mặt.",
+          "đóng gói sản phẩm.",
+          "chế tạo phôi."
+        ],
+        "ans": 2,
+        "exp": "Theo sơ đồ quy trình sản xuất cơ khí (SGK trang 51 – 54), đóng gói sản phẩm là khâu cuối cùng trước khi đưa sản phẩm ra thị trường, nhằm bảo quản và bảo vệ sản phẩm khỏi các tác động cơ học và môi trường trong quá trình vận chuyển, lưu kho."
+      },
+      {
+        "id": "cn11_q111",
+        "num": 111,
+        "q": "Trang bị công nghệ được sử dụng trên máy công cụ nhằm xác định vị trí chính xác của phôi so với dụng cụ cắt và kẹp chặt phôi trong suốt quá trình gia công cơ khí được gọi là",
+        "options": [
+          "đồ gá.",
+          "thước cặp.",
+          "phoi cắt.",
+          "dầu tưới nguội."
+        ],
+        "ans": 0,
+        "exp": "Đồ gá là trang bị công nghệ quan trọng trong sản xuất cơ khí, có chức năng định vị chính xác vị trí của phôi so với dao cắt và giữ chặt phôi dưới tác dụng của lực cắt trong suốt quá trình gia công."
+      },
+      {
+        "id": "cn11_q112",
+        "num": 112,
+        "q": "Phương pháp xử lí nhiệt nung nóng chi tiết bằng thép đến nhiệt độ xác định, giữ nhiệt rồi làm nguội nhanh trong môi trường thích hợp (như nước hoặc dầu) nhằm đạt được độ cứng và tính chống mài mòn cao được gọi là",
+        "options": [
+          "ủ thép.",
+          "tôi thép.",
+          "ram thép.",
+          "anod hoá."
+        ],
+        "ans": 1,
+        "exp": "Tôi thép là phương pháp nhiệt luyện nung nóng thép lên trên nhiệt độ tới hạn, giữ nhiệt rồi làm nguội nhanh trong môi trường thích hợp để chuyển biến tổ chức, qua đó làm tăng đáng kể độ cứng và tính chống mài mòn cho chi tiết máy."
+      },
+      {
+        "id": "cn11_q113",
+        "num": 113,
+        "q": "Nguyên nhân chủ yếu khiến phương pháp đúc thường được ưu tiên lựa chọn để chế tạo phôi cho các chi tiết có kết cấu dạng hộp rỗng phức tạp (như thân động cơ, vỏ hộp số) là do",
+        "options": [
+          "kim loại lỏng có tính chảy loãng cao, dễ dàng điền đầy vào các ngóc ngách phức tạp trong lòng khuôn mà phương pháp rèn dập không thể tạo hình được.",
+          "đúc luôn tạo ra chi tiết có độ bền kéo và độ dẻo cao hơn phương pháp rèn áp lực.",
+          "sản phẩm đúc không bao giờ xuất hiện khuyết tật rỗ khí hay ngậm xỉ bên trong.",
+          "đúc là phương pháp duy nhất không cần phải chế tạo khuôn mẫu ban đầu."
+        ],
+        "ans": 0,
+        "exp": "Kim loại khi nóng chảy có tính chảy loãng cao nên có thể chảy và điền đầy vào các hốc khuôn có hình dáng bên ngoài và khoang rỗng bên trong rất phức tạp (thân bệ máy, thân động cơ, vỏ bơm,...). Các phương pháp gia công áp lực (rèn, dập) chỉ tạo hình được các chi tiết có biên dạng tương đối đơn giản."
+      },
+      {
+        "id": "cn11_q114",
+        "num": 114,
+        "q": "Điểm khác biệt căn bản về bản chất cắt gọt giữa phương pháp mài so với các phương pháp tiện, phay là",
+        "options": [
+          "tiện và phay hớt bỏ vật liệu bằng lưỡi cắt có hình học xác định, còn mài hớt bỏ vật liệu bằng vô số hạt mài có lưỡi cắt không xác định phân bố ngẫu nhiên.",
+          "tiện và phay chỉ gia công được kim loại, còn mài chỉ gia công được vật liệu gỗ và nhựa.",
+          "quá trình mài không thải ra phoi thừa, còn tiện và phay thải ra phoi kim loại.",
+          "tiện và phay thực hiện sau khi lắp ráp, còn mài chỉ thực hiện trước khi chế tạo phôi."
+        ],
+        "ans": 0,
+        "exp": "Khi tiện, phay, bào, mũi khoan, quá trình cắt gọt được thực hiện bởi các lưỡi cắt xác định (răng dao, lưỡi cắt chính). Trong khi đó, đá mài gồm các hạt mài cứng liên kết bởi chất dính kết; các hạt mài có kích thước, góc cắt và hướng phân bố ngẫu nhiên tạo thành các lưỡi cắt không xác định cào xước và hớt bỏ lớp phoi cực mỏng trên bề mặt gia công."
+      },
+      {
+        "id": "cn11_q115",
+        "num": 115,
+        "q": "Trong thực tế sản xuất cơ khí, việc thiết kế và chế tạo phôi ban đầu có kích thước và hình dạng càng gần với hình dáng của chi tiết hoàn thiện sẽ đem lại lợi ích quan trọng nào sau đây?",
+        "options": [
+          "Giảm lượng dư gia công, tiết kiệm vật liệu, giảm thời gian cắt gọt và giảm hao mòn dụng cụ cắt.",
+          "Làm tăng khối lượng của phôi thừa để bán phế liệu thu hồi vốn.",
+          "Giúp bỏ qua hoàn toàn giai đoạn kiểm tra kích thước sau gia công.",
+          "Làm cho chi tiết tự động tăng độ cứng mà không cần nhiệt luyện."
+        ],
+        "ans": 0,
+        "exp": "Phôi càng gần với hình dáng và kích thước chi tiết thì lượng kim loại thừa phải hớt bỏ (lượng dư gia công) càng ít. Điều này giúp tiết kiệm nguyên vật liệu phôi, giảm đáng kể thời gian chạy máy cắt gọt, giảm tiêu hao năng lượng và giảm mòn dao cắt, từ đó hạ giá thành sản phẩm."
+      },
+      {
+        "id": "cn11_q116",
+        "num": 116,
+        "q": "Sau khi tiến hành nguyên công tôi thép đạt độ cứng rất cao, người ta bắt buộc phải tiến hành nguyên công ram thép trước khi đưa chi tiết vào làm việc vì",
+        "options": [
+          "tôi thép làm chi tiết có độ giòn cao và tồn tại ứng suất nhiệt dư lớn, ram thép giúp khử ứng suất dư, giảm độ giòn và ổn định cơ tính.",
+          "thép sau khi tôi bị mềm đi nên cần ram để tăng độ cứng lên tối đa.",
+          "ram thép giúp thay đổi màu sơn phủ bên ngoài của chi tiết máy.",
+          "ram thép làm giảm kích thước danh nghĩa của chi tiết xuống đúng yêu cầu bản vẽ."
+        ],
+        "ans": 0,
+        "exp": "Thép sau khi tôi có tổ chức martensite với độ cứng cao nhưng đi kèm độ giòn lớn và ứng suất nội tại dư rất cao, rất dễ bị nứt vỡ khi chịu tải trọng va đập. Nguyên công ram thép (nung nóng lại ở nhiệt độ thích hợp rồi làm nguội) có tác dụng khử bỏ ứng suất dư, giảm bớt độ giòn, tăng độ dai va đập và ổn định kích thước, tổ chức kim loại."
+      },
+      {
+        "id": "cn11_q117",
+        "num": 117,
+        "q": "Nếu giai đoạn gia công tạo hình chi tiết máy không đạt yêu cầu kĩ thuật (kích thước bị sai lệch vượt quá dung sai cho phép trên bản vẽ) thì sẽ gây ra ảnh hưởng trực tiếp nào đến giai đoạn lắp ráp?",
+        "options": [
+          "Các chi tiết không thể lắp ghép được với nhau hoặc nếu lắp được sẽ bị kẹt, lỏng lẻo, làm giảm độ chính xác và tuổi thọ của máy.",
+          "Chỉ làm tăng nhiệt độ của phân xưởng lắp ráp mà không ảnh hưởng đến khả năng làm việc của máy móc.",
+          "Khiến cho máy móc tự động chuyển sang trạng thái sản xuất tự động mềm.",
+          "Làm cho lớp sơn mạ bảo vệ bề mặt tự động bong tróc ngay lập tức."
+        ],
+        "ans": 0,
+        "exp": "Các chi tiết máy hoạt động ăn khớp và phối hợp chuyển động với nhau trong một cụm lắp ráp. Nếu chi tiết gia công sai kích thước (quá to hoặc quá nhỏ so với dung sai), các mối ghép ren, then, ổ trục sẽ không thể lắp ráp được, hoặc khi ép vào sẽ gây kẹt, rung lắc, mài mòn nhanh và làm giảm tuổi thọ của toàn bộ thiết bị."
+      }
+    ],
+    "tf": [
+      {
+        "id": "cn11_tf118",
+        "num": 118,
+        "stem": "Một nhà máy cơ khí tiếp nhận đơn hàng sản xuất loạt trục khuỷu cho động cơ đốt trong. Phòng kĩ thuật tiến hành xây dựng sơ đồ công nghệ tổng thể từ khâu tiếp nhận nguyên vật liệu đến khâu chế tạo phôi ban đầu.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Trong sản xuất cơ khí, phôi là một thuật ngữ kĩ thuật có tính chất quy ước để chỉ đối tượng đầu vào của một quá trình sản xuất hoặc một bước công nghệ.",
+            "ans": true,
+            "exp": "Theo SGK (trang 55), phôi là một thuật ngữ kĩ thuật có tính chất quy ước để chỉ đối tượng đầu vào của một quá trình sản xuất."
+          },
+          {
+            "key": "b",
+            "text": "Khái niệm phôi và sản phẩm có tính chất tương đối vì một đối tượng có thể là sản phẩm hoàn thiện của quá trình sản xuất này nhưng lại đóng vai trò là phôi cho một quá trình sản xuất khác.",
+            "ans": true,
+            "exp": "Theo SGK (trang 55), tên gọi phôi và sản phẩm có tính chất tương đối. Một đối tượng có thể là sản phẩm của một quá trình sản xuất này nhưng lại có thể được coi là phôi hoặc bán thành phẩm trong một quá trình sản xuất khác (ví dụ: phôi thanh thép cán nóng là sản phẩm của nhà máy luyện kim nhưng lại là phôi của nhà máy cơ khí chế tạo)."
+          },
+          {
+            "key": "c",
+            "text": "Khâu kiểm tra chất lượng phôi sau khi chế tạo chỉ cần thực hiện quan sát ngoại quan bằng mắt thường vì các phương pháp đúc, rèn không thể phát sinh khuyết tật ẩn sâu bên trong vật liệu.",
+            "ans": false,
+            "exp": "Theo SGK (trang 55), kiểm tra phôi ngoài việc kiểm tra ngoại quan về hình dáng, kích thước còn phải kiểm tra chất lượng bên trong như rỗ khí, ứng suất dư, nứt ngầm,... bằng các thiết bị chuyên dụng (siêu âm, chụp tia X) chứ không thể chỉ quan sát bằng mắt thường."
+          },
+          {
+            "key": "d",
+            "text": "Đối với chi tiết trục khuỷu động cơ chịu tải trọng uốn, xoắn và va đập chu kì lớn, phương pháp dập nóng (rèn khuôn) được ưu tiên lựa chọn hơn phương pháp đúc trong khuôn cát vì gia công áp lực tạo được hướng thớ kim loại liên tục và nâng cao cơ tính chịu lực của phôi.",
+            "ans": true,
+            "exp": "Phương pháp gia công áp lực (dập nóng, rèn) làm kim loại biến dạng dẻo, các hạt tinh thể bị kéo dài tạo thành thớ kim loại liên tục uốn lượn theo hình dáng chi tiết, khử được rỗ khí và làm kim loại sít chặt hơn, từ đó trục khuỷu chịu lực uốn, xoắn và va đập tốt hơn nhiều so với phôi đúc có tổ chức hạt thô và tính giòn cao."
+          }
+        ]
+      },
+      {
+        "id": "cn11_tf119",
+        "num": 119,
+        "stem": "Tại phân xưởng gia công cơ khí, các kĩ thuật viên tiến hành các nguyên công cắt gọt để biến các phôi thô ban đầu thành các chi tiết máy có kích thước chính xác và độ bóng bề mặt cao.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Bản chất của quá trình gia công tạo hình sản phẩm là sử dụng các phương pháp gia công cơ khí tác động vào phôi để tạo thành các chi tiết, sản phẩm đáp ứng các yêu cầu kĩ thuật về hình dáng, kích thước, độ nhẵn bóng bề mặt.",
+            "ans": true,
+            "exp": "Theo SGK (trang 55 mục 2), bản chất quá trình gia công tạo hình sản phẩm là quá trình sử dụng các phương pháp gia công vật liệu tác động vào phôi để tạo thành các chi tiết, sản phẩm đáp ứng các yêu cầu kĩ thuật về hình dáng, kích thước, độ nhẵn bóng bề mặt,..."
+          },
+          {
+            "key": "b",
+            "text": "Phương pháp gia công mài phẳng thuộc nhóm gia công cơ khí có phoi sử dụng dụng cụ cắt có lưỡi cắt xác định tương tự như dao tiện và dao phay.",
+            "ans": false,
+            "exp": "Theo phần Thông tin bổ sung (SGK trang 56), mài là phương pháp gia công có phoi bằng dụng cụ cắt có lưỡi cắt không xác định do các hạt mài có kích thước và phương phân bố ngẫu nhiên tạo nên; trong khi dao tiện, dao phay có số lượng và hình học lưỡi cắt xác định."
+          },
+          {
+            "key": "c",
+            "text": "Việc kiểm tra kích thước và vị trí tương quan trong giai đoạn gia công tạo hình bằng các thiết bị đo như thước cặp, panme, đồng hồ đo giúp phát hiện sớm các sai lệch hình học để kịp thời hiệu chỉnh máy móc và giảm thiểu tỉ lệ phế phẩm.",
+            "ans": true,
+            "exp": "Theo SGK (trang 55), việc đo kiểm bằng panme, thước cặp, đồng hồ đo,... sau khi gia công tạo hình giúp đánh giá chính xác các thông số kích thước, độ nhẵn và vị trí tương quan, đảm bảo chỉ những chi tiết đạt yêu cầu mới chuyển sang công đoạn kế tiếp."
+          },
+          {
+            "key": "d",
+            "text": "Khi gia công một chi tiết dạng bạc trụ có thành mỏng đòi hỏi độ đồng tâm cao giữa mặt trụ ngoài và lỗ trụ trong, người thợ nên tháo phôi ra khỏi mâm cặp sau khi tiện ngoài rồi mới gá lại để tiện lỗ nhằm giúp phôi nguội đều và giảm biến dạng nhiệt.",
+            "ans": false,
+            "exp": "Theo nguyên tắc gá đặt cơ khí, việc tháo phôi ra khỏi mâm cặp rồi gá kẹp lại nhiều lần sẽ gây ra sai số gá đặt lớn, làm mất độ đồng tâm giữa mặt ngoài và mặt trong. Đối với chi tiết yêu cầu độ đồng tâm cao, thợ gia công cần kẹp chặt phôi và tiện cả mặt ngoài lẫn lỗ trong trên cùng một lần gá đặt."
+          }
+        ]
+      },
+      {
+        "id": "cn11_tf120",
+        "num": 120,
+        "stem": "Trong dây chuyền sản xuất bánh răng truyền động cho hộp số xe tải, sau khi hoàn thành công đoạn gia công cắt răng, phôi bán thành phẩm được chuyển sang bộ phận xử lí nhiệt và bảo vệ bề mặt trước khi đưa vào lắp ráp.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Một số phương pháp xử lí cơ tính phổ biến hiện nay bao gồm các phương pháp xử lí nhiệt (tôi, ram, ủ,...) hoặc các phương pháp hoá học (thấm carbon, cyanide).",
+            "ans": true,
+            "exp": "Theo SGK (trang 57 mục 3), xử lí cơ tính tuỳ theo yêu cầu có thể sử dụng phương pháp nhiệt luyện (tôi, ram, ủ,...) hoặc phương pháp hoá học (thấm carbon, cyanide)."
+          },
+          {
+            "key": "b",
+            "text": "Quá trình xử lí bảo vệ bề mặt (như mạ crôm, mạ niken, sơn tĩnh điện) có vai trò chính là làm thay đổi tổ chức tế vi sâu bên trong lõi nhằm làm tăng độ bền kéo đứt của chi tiết máy.",
+            "ans": false,
+            "exp": "Theo SGK (trang 57), xử lí bề mặt (sơn, mạ kim loại, anod hoá) nhằm bảo vệ lớp ngoài cùng của chi tiết không bị oxi hoá ăn mòn bởi môi trường và tăng độ thẩm mĩ; việc thay đổi cơ tính sâu bên trong lõi là nhiệm vụ của công đoạn xử lí nhiệt (nhiệt luyện)."
+          },
+          {
+            "key": "c",
+            "text": "Để đánh giá chất lượng của chi tiết cơ khí sau các công đoạn xử lí cơ tính và bề mặt, kĩ thuật viên có thể sử dụng các thiết bị kiểm tra chuyên dụng như máy đo độ cứng và máy đo độ nhám bề mặt.",
+            "ans": true,
+            "exp": "Theo SGK (trang 57), sau khi xử lí bề mặt và cơ tính, người ta dùng máy đo độ cứng để kiểm tra độ cứng của lớp hoá bền và dùng máy đo nhám bề mặt để kiểm tra độ nhẵn bóng."
+          },
+          {
+            "key": "d",
+            "text": "Để bánh răng truyền lực vừa có bề mặt răng đạt độ cứng rất cao chống mòn rỗ tiếp xúc, vừa giữ được phần lõi răng dẻo dai chịu được va đập lớn khi chuyển số, biện pháp công nghệ phù hợp là thấm carbon bề mặt răng rồi tôi và ram thay vì tôi thấu toàn bộ thể tích chi tiết.",
+            "ans": true,
+            "exp": "Tôi toàn bộ thể tích sẽ làm cả lõi răng bị cứng và giòn, rất dễ nứt gãy chân răng khi chịu mô men xoắn va đập. Phương pháp thấm carbon bề mặt (kết hợp tôi và ram thấp) giúp lớp bề mặt răng đạt độ cứng rất cao (khoảng 58 − 62HRC ) để chống mài mòn, trong khi lõi bánh răng vẫn giữ được độ dẻo dai chịu tải trọng va đập lớn."
+          }
+        ]
+      },
+      {
+        "id": "cn11_tf121",
+        "num": 121,
+        "stem": "Một doanh nghiệp cơ khí tiến hành tổ chức phân xưởng lắp ráp các cụm chi tiết máy bơm nước công nghiệp (gồm vỏ bơm, cánh quạt, trục bơm, vòng bi, đai ốc) thành sản phẩm máy bơm hoàn chỉnh.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Phương pháp lắp lẫn hoàn toàn là phương pháp mà nếu lấy bất cứ một chi tiết nào đó đem lắp vào vị trí của nó trong sản phẩm mà không cần sửa chữa hay điều chỉnh gì vẫn đảm bảo mọi tính chất lắp ráp theo thiết kế.",
+            "ans": true,
+            "exp": "Theo SGK (trang 57 – 58 mục 4), phương pháp lắp lẫn hoàn toàn là nếu lấy bất cứ một chi tiết nào đó đem lắp vào vị trí của nó trong sản phẩm lắp mà không cần sửa chữa hay điều chỉnh gì mà vẫn đảm bảo mọi tính chất lắp ráp theo yêu cầu thiết kế."
+          },
+          {
+            "key": "b",
+            "text": "Quá trình gia công tạo hình chi tiết càng đạt độ chính xác cao về kích thước và vị trí tương quan thì quá trình lắp ráp sản phẩm càng diễn ra nhanh chóng, dễ dàng và ít phải sửa chữa.",
+            "ans": true,
+            "exp": "Theo SGK (trang 57), quá trình lắp ráp liên quan chặt chẽ với quá trình gia công tạo hình vì gia công các chi tiết càng chính xác thì việc lắp ráp cũng sẽ nhanh, dễ dàng và ít sửa chữa."
+          },
+          {
+            "key": "c",
+            "text": "Phương pháp lắp chọn được thực hiện bằng cách đo đạc, phân loại các chi tiết gia công thành các nhóm kích thước tương ứng để tiến hành lắp ghép, giúp đảm bảo yêu cầu mối lắp mà không đòi hỏi dung sai chế tạo của từng chi tiết phải quá khắt khe.",
+            "ans": true,
+            "exp": "Theo SGK (trang 58), phương pháp lắp chọn được thực hiện bằng cách đo đạc, phân loại các chi tiết thành nhóm đảm bảo yêu cầu mối lắp để tiến hành lắp ráp; phương pháp này giúp các chi tiết gia công với dung sai rộng hơn vẫn tạo được mối ghép chính xác cao theo từng nhóm ghép."
+          },
+          {
+            "key": "d",
+            "text": "Trong điều kiện sửa chữa thiết bị cơ khí cũ tại xưởng hoặc chế tạo đơn chiếc các máy móc thử nghiệm đặc thù, phương pháp lắp lẫn hoàn toàn luôn là lựa chọn kinh tế và thuận lợi nhất so với phương pháp lắp sửa.",
+            "ans": false,
+            "exp": "Trong sản xuất đơn chiếc hoặc sửa chữa máy cũ, các chi tiết thường bị mài mòn không đều hoặc kích thước sai lệch; việc áp dụng phương pháp lắp lẫn hoàn toàn đòi hỏi gia công với độ chính xác cực cao, làm tăng chi phí và không khả thi. Khi đó, phương pháp lắp sửa (cạo rà, mài chỉnh kích thước trực tiếp tại chỗ theo mối lắp) là giải pháp kinh tế và thuận tiện nhất."
+          }
+        ]
+      },
+      {
+        "id": "cn11_tf122",
+        "num": 122,
+        "stem": "Tại một công ty chuyên sản xuất linh kiện van khoá công nghiệp xuất khẩu, công tác kiểm soát chất lượng qua từng công đoạn và khâu đóng gói sản phẩm được quản lý chặt chẽ.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Khâu đóng gói sản phẩm trong sản xuất cơ khí có thể được thực hiện bằng phương pháp đóng gói thủ công (bằng tay) hoặc phương pháp đóng gói tự động (bằng máy tự động, robot công nghiệp).",
+            "ans": true,
+            "exp": "Theo SGK (trang 58 mục 5), một số phương pháp đóng gói thường gặp gồm đóng gói thủ công (bằng tay) và đóng gói tự động (thực hiện bằng các máy tự động, robot công nghiệp)."
+          },
+          {
+            "key": "b",
+            "text": "Yêu cầu của công đoạn đóng gói là bao bọc, cố định sản phẩm nhằm bảo vệ sản phẩm trước tác động của môi trường và va chạm khi vận chuyển, tạo sự thuận tiện trong lưu kho mà không làm ảnh hưởng đến chất lượng sản phẩm.",
+            "ans": true,
+            "exp": "Theo SGK (trang 58 mục 5), yêu cầu đóng gói gồm: bảo vệ sản phẩm dưới tác động của các yếu tố bên ngoài (môi trường, vận chuyển), thuận tiện cho quá trình vận chuyển và không ảnh hưởng đến chất lượng sản phẩm."
+          },
+          {
+            "key": "c",
+            "text": "Theo sơ đồ quy trình sản xuất cơ khí, khâu kiểm tra chất lượng chỉ cần bố trí duy nhất một lần ở cuối dây chuyền sau khi đóng gói hoàn thiện để tiết kiệm nhân lực và thiết bị đo kiểm.",
+            "ans": false,
+            "exp": "Theo sơ đồ Hình 11.2 (SGK trang 54), khâu kiểm tra được bố trí xen kẽ ngay sau từng giai đoạn: sau chế tạo phôi, sau gia công tạo hình, sau xử lí bề mặt và sau lắp ráp. Việc này nhằm phát hiện sớm sản phẩm sai hỏng để sửa chữa hoặc loại bỏ kịp thời, tránh lãng phí chi phí gia công ở các bước tiếp theo."
+          },
+          {
+            "key": "d",
+            "text": "Đối với các chi tiết van kim loại bằng thép carbon có bề mặt gia công mài bóng chính xác được đóng gói để xuất khẩu bằng đường biển dài ngày, giải pháp bảo quản bề mặt tối ưu trước khi đóng vào thùng chứa là rửa sạch bằng nước lã rồi bọc màng co nilon kín.",
+            "ans": false,
+            "exp": "Rửa bằng nước lã để lại hơi ẩm kết hợp với môi trường biển có độ ẩm và nồng độ muối cao sẽ làm bề mặt thép mài bóng bị rỉ sét, ăn mòn nghiêm trọng ngay trong quá trình vận chuyển. Giải pháp đúng là sấy khô, lau dầu mỡ bảo quản chống gỉ chuyên dụng (hoặc sử dụng túi chống ẩm, giấy ức chế ăn mòn hơi VCI ) rồi mới bọc kín đóng thùng. BÀI 12: DÂY CHUYỀN SẢN XUẤT TỰ ĐỘNG VỚI SỰ THAM GIA CỦA ROBOT"
+          }
+        ]
+      }
+    ],
+    "short": []
+  },
+  {
+    "id": "bai12",
+    "shortTitle": "Bài 12",
+    "title": "Bài 12: Dây chuyền sản xuất tự động với sự tham gia của robot",
+    "subtitle": "Ôn tập nội dung dây chuyền sản xuất tự động với sự tham gia của robot theo tài liệu PDF. Có 10 câu ABCD và 4 câu Đúng/Sai.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "cn11_q123",
+        "num": 123,
+        "q": "Robot được sử dụng trong sản xuất công nghiệp để thực hiện các nhiệm vụ của quá trình sản xuất như gia công, lắp ráp, sơn, đóng gói sản phẩm,... được gọi là",
+        "options": [
+          "robot công nghiệp.",
+          "robot dịch vụ.",
+          "robot thám hiểm.",
+          "robot y tế."
+        ],
+        "ans": 0,
+        "exp": "Theo SGK Công nghệ 11 (trang 59), robot công nghiệp là loại robot được sử dụng trong sản xuất công nghiệp để thực hiện các nhiệm vụ của quá trình sản xuất như gia công, lắp ráp, sơn, đóng gói sản phẩm,..."
+      },
+      {
+        "id": "cn11_q124",
+        "num": 124,
+        "q": "Dựa vào công dụng trong hệ thống sản xuất tự động, robot đảm nhận nhiệm vụ liên kết các chi tiết hay bộ phận rời rạc thành một sản phẩm hoặc bán thành phẩm được gọi là",
+        "options": [
+          "robot hàn.",
+          "robot lắp ráp.",
+          "robot vận chuyển.",
+          "robot đóng gói."
+        ],
+        "ans": 1,
+        "exp": "Theo phân loại công dụng của robot (SGK trang 59 – 60), robot lắp ráp đảm nhận việc lắp ráp các chi tiết khác nhau thành một thành phẩm hoặc bán thành phẩm."
+      },
+      {
+        "id": "cn11_q125",
+        "num": 125,
+        "q": "Trong các thành phần cơ bản của một dây chuyền sản xuất tự động, nhóm robot có nhiệm vụ hỗ trợ các tác vụ phụ như cấp phôi, lấy chi tiết ra khỏi máy công tác được gọi là",
+        "options": [
+          "robot chức năng.",
+          "robot hỗ trợ.",
+          "robot gia công.",
+          "robot phẫu thuật."
+        ],
+        "ans": 1,
+        "exp": "Theo SGK (trang 60), trong dây chuyền tự động gồm có: robot hỗ trợ (nhằm hỗ trợ các tác vụ phụ như cấp phôi, lấy chi tiết,...) và robot chức năng (thực hiện trực tiếp một công đoạn trong quá trình sản xuất)."
+      },
+      {
+        "id": "cn11_q126",
+        "num": 126,
+        "q": "Dây chuyền sản xuất tự động cứng là dây chuyền mà các máy tự động cứng thực hiện việc điều khiển hoạt động chủ yếu nhờ",
+        "options": [
+          "hệ thống máy tính kết nối mạng viễn thông.",
+          "cơ cấu cơ khí (như cơ cấu cam).",
+          "phần mềm trí tuệ nhân tạo (AI).",
+          "bộ vi điều khiển kĩ thuật số đa lõi."
+        ],
+        "ans": 1,
+        "exp": "Theo SGK (trang 61), máy tự động cứng thực hiện điều khiển hoạt động của máy nhờ cơ cấu cơ khí, điển hình là sử dụng kết cấu cơ cấu cam để điều khiển hoạt động của máy theo chu kì."
+      },
+      {
+        "id": "cn11_q127",
+        "num": 127,
+        "q": "Trong các dây chuyền sản xuất tự động hiện đại, thiết bị vận chuyển di động tự hành có dẫn hướng tự động dùng để chuyển dời phôi và chi tiết giữa các vị trí gia công được viết tắt là",
+        "options": [
+          "CAD.",
+          "CAM.",
+          "CNC.",
+          "AGV."
+        ],
+        "ans": 3,
+        "exp": "Theo SGK (trang 60 và trang 63), AGV (Automated Guided Vehicle) là loại xe tự hành / thiết bị vận chuyển di động có nhiệm vụ vận chuyển phôi và chi tiết giữa các máy trong dây chuyền sản xuất tự động."
+      },
+      {
+        "id": "cn11_q128",
+        "num": 128,
+        "q": "Nhận định nào sau đây là đúng khi phân biệt giữa robot chức năng và robot hỗ trợ trong dây chuyền sản xuất tự động?",
+        "options": [
+          "Robot chức năng trực tiếp thực hiện một công đoạn công nghệ của sản phẩm, còn robot hỗ trợ chỉ thực hiện các công việc phụ trợ như cấp phôi hoặc dỡ chi tiết.",
+          "Robot hỗ trợ trực tiếp thực hiện các nguyên công cắt gọt kim loại, còn robot chức năng chỉ làm nhiệm vụ giám sát môi trường xưởng.",
+          "Robot chức năng chỉ hoạt động nhờ cơ cấu cam cơ khí, còn robot hỗ trợ bắt buộc phải kết nối mạng không dây.",
+          "Robot hỗ trợ chỉ dùng trong công đoạn đóng gói sản phẩm, còn robot chức năng chỉ dùng để chở hàng giữa các phân xưởng."
+        ],
+        "ans": 0,
+        "exp": "Theo SGK (trang 60), robot chức năng thực hiện trực tiếp một công đoạn trong quá trình sản xuất sản phẩm như gia công, lắp ráp, hàn, sơn phủ,... Trong khi đó, robot hỗ trợ nhằm hỗ trợ các tác vụ phụ như cấp phôi vào máy, gắp lấy chi tiết ra."
+      },
+      {
+        "id": "cn11_q129",
+        "num": 129,
+        "q": "Nhận định nào sau đây là đúng khi so sánh về độ linh hoạt giữa dây chuyền sản xuất tự động mềm và dây chuyền sản xuất tự động cứng?",
+        "options": [
+          "Dây chuyền tự động mềm có độ linh hoạt cao hơn vì dễ dàng thay đổi chương trình điều khiển số để chế tạo nhiều loại sản phẩm khác nhau.",
+          "Dây chuyền tự động cứng có độ linh hoạt cao hơn vì có thể thay đổi sản phẩm gia công ngay lập tức mà không cần căn chỉnh cơ cấu máy.",
+          "Cả hai dây chuyền đều có độ linh hoạt hoàn toàn như nhau vì đều sử dụng chung một loại máy công cụ điều khiển cơ khí.",
+          "Dây chuyền tự động mềm có độ linh hoạt thấp hơn do bị cố định bởi các cơ cấu cam cơ khí theo chu kì."
+        ],
+        "ans": 0,
+        "exp": "Dây chuyền tự động mềm có độ linh hoạt cao: máy móc được điều khiển bằng kĩ thuật số qua máy tính nên rất dễ dàng thay đổi chương trình để gia công chế tạo các sản phẩm khác nhau. Ngược lại, dây chuyền tự động cứng có độ linh hoạt thấp: khi thay đổi sản phẩm cần phải thiết kế, chế tạo lại cơ cấu điều khiển (như thay cam) và hiệu chỉnh lại toàn bộ máy."
+      },
+      {
+        "id": "cn11_q130",
+        "num": 130,
+        "q": "Nguyên nhân chủ yếu khiến độ ổn định của dây chuyền sản xuất tự động mềm thường không cao bằng dây chuyền sản xuất tự động cứng là do",
+        "options": [
+          "dây chuyền tự động mềm chứa nhiều linh kiện và thiết bị điện tử nên dễ phát sinh sự cố về tín hiệu và phần cứng mạch điện.",
+          "dây chuyền tự động mềm chỉ sử dụng công cụ thủ công cầm tay mà không có máy móc công tác.",
+          "kết cấu cơ khí của dây chuyền tự động mềm không có khả năng gia công cắt gọt kim loại.",
+          "chi phí đầu tư ban đầu của dây chuyền tự động mềm quá thấp nên chất lượng gia công kém."
+        ],
+        "ans": 0,
+        "exp": "Theo SGK (trang 63), dây chuyền tự động mềm có năng suất cao, nhưng độ ổn định thường không cao bằng tự động cứng do các thiết bị thường chứa nhiều linh kiện điện tử (dễ bị nhiễu tín hiệu, lỗi phần mềm, quá nhiệt vi mạch hoặc hỏng hóc linh kiện điều khiển bán dẫn)."
+      },
+      {
+        "id": "cn11_q131",
+        "num": 131,
+        "q": "Trong các nhà máy sản xuất ô tô, việc sử dụng các cánh tay robot công nghiệp để thay thế con người trong các công đoạn hàn khung vỏ và phun sơn tĩnh điện mang lại ý nghĩa quan trọng nhất là",
+        "options": [
+          "giải phóng con người khỏi môi trường lao động nặng nhọc, độc hại và nâng cao độ chính xác, tính đồng đều của mối hàn và lớp sơn.",
+          "làm cho khối lượng của chiếc ô tô sau khi hoàn thiện nhẹ hơn nhiều so với việc sơn và hàn thủ công.",
+          "giúp loại bỏ hoàn toàn các giai đoạn kiểm tra chất lượng sản phẩm sau khi xuất xưởng.",
+          "giúp nhà máy không cần phải cung cấp năng lượng điện cho dây chuyền hoạt động."
+        ],
+        "ans": 0,
+        "exp": "Hàn và sơn là các công đoạn phát sinh nhiều nhiệt lượng, tia hồ quang nguy hại và hoá chất sơn độc hại cho sức khoẻ con người. Sử dụng robot thay thế người công nhân vừa đảm bảo an toàn lao động, giải phóng sức lao động, vừa đảm bảo tốc độ nhanh, vết hàn chuẩn xác và độ phủ sơn đồng đều tuyệt đối trên mọi sản phẩm."
+      },
+      {
+        "id": "cn11_q132",
+        "num": 132,
+        "q": "Một doanh nghiệp cơ khí chuyên sản xuất hàng khối với số lượng hàng triệu chi tiết bu-lông tiêu chuẩn trong nhiều năm liên tục và hầu như không thay đổi mẫu mã. Loại dây chuyền công nghệ nào sau đây là lựa chọn kinh tế và tối ưu nhất?",
+        "options": [
+          "Dây chuyền sản xuất tự động cứng.",
+          "Dây chuyền sản xuất thủ công hoàn toàn bằng tay.",
+          "Dây chuyền tự động mềm có chi phí đầu tư thiết bị rất cao.",
+          "Dây chuyền chỉ sử dụng duy nhất các xe tự hành AGV mà không dùng máy công tác."
+        ],
+        "ans": 0,
+        "exp": "Dây chuyền tự động cứng có ưu điểm là chi phí đầu tư không quá lớn, năng suất và độ ổn định rất cao. Với dạng sản xuất hàng khối (sản phẩm tiêu chuẩn hoá, số lượng cực lớn, ít hoặc không thay đổi mẫu mã trong thời gian dài), việc đầu tư dây chuyền tự động cứng sẽ mang lại hiệu quả kinh tế cao nhất và thời gian thu hồi vốn nhanh nhất."
+      }
+    ],
+    "tf": [
+      {
+        "id": "cn11_tf133",
+        "num": 133,
+        "stem": "Một nhà máy sản xuất xe máy hiện đại đang triển khai dự án đầu tư đưa robot công nghiệp vào các công đoạn sản xuất để nâng cao năng suất và chất lượng sản phẩm.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Robot công nghiệp là loại robot được sử dụng trong sản xuất công nghiệp để thực hiện các nhiệm vụ của quá trình sản xuất như gia công, lắp ráp, sơn, đóng gói sản phẩm.",
+            "ans": true,
+            "exp": "Theo SGK (trang 59), robot công nghiệp là robot được sử dụng trong sản xuất công nghiệp để thực hiện các nhiệm vụ của quá trình sản xuất như: gia công, lắp ráp, sơn, đóng gói sản phẩm,..."
+          },
+          {
+            "key": "b",
+            "text": "Trong dây chuyền sản xuất, robot chức năng chỉ đảm nhận các công việc phụ trợ như cấp phôi và lấy chi tiết ra khỏi máy, còn robot hỗ trợ trực tiếp thực hiện công đoạn gia công, hàn hoặc lắp ráp.",
+            "ans": false,
+            "exp": "Theo SGK (trang 60), robot chức năng thực hiện trực tiếp một công đoạn trong quá trình sản xuất sản phẩm (như gia công, lắp ráp, hàn, sơn phủ); còn robot hỗ trợ nhằm hỗ trợ các tác vụ phụ như cấp phôi, lấy chi tiết ra khỏi máy công tác."
+          },
+          {
+            "key": "c",
+            "text": "Việc ứng dụng robot công nghiệp trong sản xuất giúp thay thế con người thực hiện các thao tác phức tạp, làm việc an toàn trong môi trường độc hại, đồng thời hạn chế tối đa sai sót và nâng cao độ chính xác gia công.",
+            "ans": true,
+            "exp": "Theo SGK (trang 59), sử dụng robot giúp thay thế con người thực hiện thao tác phức tạp, làm việc trong môi trường độc hại, tăng năng suất, giảm chi phí không đáng có, giảm thiểu tối đa sai sót và giải phóng sức lao động."
+          },
+          {
+            "key": "d",
+            "text": "Tại xưởng hàn khung xe máy có mật độ khói hàn và bức xạ tia tử ngoại dày đặc gây hại sức khoẻ, việc thay thế thợ hàn thủ công bằng robot hàn tự động là giải pháp vừa bảo vệ an toàn cho con người, vừa đảm bảo tính đồng đều chất lượng của các mối hàn trên toàn bộ sản phẩm.",
+            "ans": true,
+            "exp": "Môi trường hàn kim loại phát sinh nhiệt độ cao, khói hàn độc hại và tia hồ quang nguy hiểm. Ứng dụng robot hàn tự động giúp loại bỏ nguy cơ bệnh nghề nghiệp và tai nạn cho công nhân, đồng thời các đường hàn được thực hiện theo toạ độ lập trình chính xác, đảm bảo độ ngấu và độ thẩm mĩ hoàn toàn đồng nhất."
+          }
+        ]
+      },
+      {
+        "id": "cn11_tf134",
+        "num": 134,
+        "stem": "Một xưởng cơ khí chuyên sản xuất hàng khối với số lượng hàng triệu chi tiết bu-lông, đai ốc tiêu chuẩn đang vận hành một dây chuyền sản xuất tự động cứng.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Dây chuyền sản xuất tự động cứng là dây chuyền mà các máy công tác thực hiện điều khiển hoạt động của máy chủ yếu nhờ cơ cấu cơ khí, điển hình là cơ cấu cam.",
+            "ans": true,
+            "exp": "Theo SGK (trang 61), dây chuyền tự động cứng có máy tự động cứng thực hiện điều khiển hoạt động nhờ cơ cấu cơ khí; điển hình là sử dụng kết cấu cơ cấu cam để điều khiển hoạt động máy."
+          },
+          {
+            "key": "b",
+            "text": "Cơ cấu cam trong máy tự động cứng có tác dụng điều khiển các hành trình làm việc của dao cắt và cơ cấu kẹp phôi lặp đi lặp lại một cách tuần tự theo chu kì xác định.",
+            "ans": true,
+            "exp": "Theo phần Thông tin bổ sung (SGK trang 61), cam là cơ cấu cơ khí có tác dụng điều khiển hoạt động của các bộ phận máy lặp đi lặp lại theo chu kì."
+          },
+          {
+            "key": "c",
+            "text": "Dây chuyền sản xuất tự động cứng có độ linh hoạt rất cao, có thể thay đổi ngay lập tức sang gia công chi tiết cơ khí khác chỉ bằng việc sửa đổi một dòng lệnh trên máy tính mà không cần điều chỉnh lại máy.",
+            "ans": false,
+            "exp": "Theo SGK (trang 61), dây chuyền tự động cứng có độ linh hoạt thấp vì khi thay đổi chương trình sản xuất cần phải thiết kế, chế tạo lại cơ cấu điều khiển (như gia công lại biên dạng cam) và căn chỉnh lại toàn bộ hệ thống máy."
+          },
+          {
+            "key": "d",
+            "text": "Nếu xưởng cơ khí quyết định chuyển đổi từ việc sản xuất bu-lông tiêu chuẩn sang gia công hàng loạt các chi tiết trục bậc phức tạp có kích thước và biên dạng thay đổi liên tục theo từng đơn hàng nhỏ, việc tiếp tục giữ nguyên dây chuyền tự động cứng điều khiển bằng cam là phương án tối ưu nhất về mặt công nghệ và chi phí hiệu chỉnh.",
+            "ans": false,
+            "exp": "Đối với dạng sản xuất thay đổi mẫu mã liên tục với quy mô đơn hàng nhỏ, việc dùng dây chuyền tự động cứng sẽ tốn kém chi phí và thời gian chế tạo lại hệ thống cam cơ khí cho từng chi tiết mới. Trong tình huống này, việc chuyển sang dây chuyền tự động mềm (máy CNC) mới là giải pháp tối ưu và kinh tế."
+          }
+        ]
+      },
+      {
+        "id": "cn11_tf135",
+        "num": 135,
+        "stem": "Một tập đoàn sản xuất thiết bị công nghiệp đầu tư xây dựng một dây chuyền sản xuất tự động mềm tích hợp các máy công cụ điều khiển số và robot công nghiệp.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Dây chuyền sản xuất tự động mềm là dây chuyền có thể gia công, chế tạo được nhiều loại sản phẩm khác nhau nhờ các máy móc, thiết bị được điều khiển bằng kĩ thuật số thông qua máy tính.",
+            "ans": true,
+            "exp": "Theo SGK (trang 62 – 63), dây chuyền tự động mềm có thể gia công nhiều loại sản phẩm khác nhau, quá trình sản xuất thực hiện bởi các máy móc điều khiển bằng kĩ thuật số thông qua máy tính."
+          },
+          {
+            "key": "b",
+            "text": "Dây chuyền sản xuất tự động mềm có ưu điểm nổi bật là độ linh hoạt cao, người vận hành dễ dàng thay đổi chương trình điều khiển để gia công các chi tiết cơ khí khác nhau mà không phải thay thế kết cấu máy.",
+            "ans": true,
+            "exp": "Theo SGK (trang 63), đặc điểm của dây chuyền tự động mềm là có độ linh hoạt cao, dễ dàng thay đổi chương trình gia công để chế tạo các chi tiết cơ khí khác nhau."
+          },
+          {
+            "key": "c",
+            "text": "Mặc dù có năng suất cao và độ linh hoạt cao, độ ổn định của dây chuyền tự động mềm thường không cao bằng dây chuyền tự động cứng do hệ thống chứa nhiều linh kiện, thiết bị điện tử.",
+            "ans": true,
+            "exp": "Theo SGK (trang 63), năng suất của dây chuyền tự động mềm cao, nhưng độ ổn định thường không cao bằng tự động cứng do các thiết bị thường chứa nhiều linh kiện điện tử (dễ bị ảnh hưởng bởi nhiễu tín hiệu, lỗi phần mềm, hỏng linh kiện bán dẫn)."
+          },
+          {
+            "key": "d",
+            "text": "Để tối ưu hoá khả năng làm việc của dây chuyền tự động mềm sản xuất linh kiện cơ khí đa dạng, doanh nghiệp nên cố định hoàn toàn vị trí các máy và chỉ sử dụng một đường băng tải cơ khí duy nhất chạy thẳng trên sàn thay vì kết hợp xe tự hành AGV và robot hỗ trợ cấp phôi.",
+            "ans": false,
+            "exp": "Dây chuyền tự động mềm gia công nhiều sản phẩm với trình tự nguyên công khác nhau; nếu chỉ bố trí một băng chuyền chạy thẳng cố định sẽ làm mất đi tính linh hoạt của hệ thống. Việc sử dụng các xe tự hành AGV kết hợp cánh tay robot hỗ trợ giúp phôi liệu di chuyển tự do giữa các máy công cụ theo đúng quy trình công nghệ của từng chi tiết mà không bị gò bó bởi tuyến đường cố định."
+          }
+        ]
+      },
+      {
+        "id": "cn11_tf136",
+        "num": 136,
+        "stem": "Trong một nhà máy lắp ráp ô tô hiện đại, hệ thống tự động hoá bao gồm các trạm gia công cơ khí, trạm hàn thân vỏ, buồng phun sơn tự động, trạm lắp ráp nội thất và hệ thống vận chuyển nội bộ.",
+        "items": [
+          {
+            "key": "a",
+            "text": "Thiết bị vận chuyển di động có dẫn hướng tự động dùng để chuyển dời phôi và chi tiết giữa các trạm làm việc trong nhà máy được viết tắt là AGV (Automated Guided Vehicle).",
+            "ans": true,
+            "exp": "Theo SGK (trang 60 và trang 63), AGV (Automated Guided Vehicle) là loại thiết bị vận chuyển di động (xe tự hành) có nhiệm vụ vận chuyển phôi và chi tiết trong dây chuyền sản xuất tự động."
+          },
+          {
+            "key": "b",
+            "text": "Trong dây chuyền sản xuất tự động, ngoài việc sử dụng băng chuyền để kết nối phôi giữa các máy, người ta còn có thể sử dụng các thiết bị vận chuyển di động như xe nâng, xe tự hành.",
+            "ans": true,
+            "exp": "Theo SGK (trang 60), ngoài cách sử dụng băng tải để kết nối chi tiết giữa các máy, các dây chuyền sản xuất còn có thể sử dụng các thiết bị vận chuyển di động như: xe nâng, xe tự hành..."
+          },
+          {
+            "key": "c",
+            "text": "Việc ứng dụng xe tự hành AGV trong phân xưởng sản xuất tự động làm giảm tính cơ động của mặt bằng nhà xưởng do đường di chuyển của xe bắt buộc phải lắp đặt các ray dẫn hướng bằng thép cố định nổi trên sàn.",
+            "ans": false,
+            "exp": "Xe tự hành AGV di chuyển tự động nhờ bám theo đường từ trường ngầm, dải băng phản quang quang học, cảm biến laser hoặc bản đồ định vị số trong không gian xưởng chứ không sử dụng các đường ray thép nổi cố định như đường ray xe lửa, nhờ đó mặt bằng nhà xưởng luôn thông thoáng và linh hoạt."
+          },
+          {
+            "key": "d",
+            "text": "Khi thiết kế phân xưởng lắp ráp ô tô tự động mềm có diện tích lớn và cần luân chuyển linh hoạt nhiều loại cụm chi tiết (động cơ, khung vỏ, cánh cửa) giữa các trạm làm việc không thẳng hàng, việc kết hợp hệ thống xe tự hành AGV với robot bốc dỡ hỗ trợ là giải pháp ưu việt hơn so với việc lắp đặt một hệ thống băng tải cố định duy nhất chạy thẳng.",
+            "ans": true,
+            "exp": "Trong phân xưởng lắp ráp ô tô mềm với nhiều cụm chi tiết kích thước lớn và luồng di chuyển đa hướng, xe tự hành AGV kết hợp robot gắp đặt thông minh có thể tự động lựa chọn tuyến đường di chuyển tối ưu, tránh chướng ngại vật và vận chuyển phôi tới chính xác từng trạm cần thiết mà không làm cản trở không gian đi lại của các khu vực khác."
+          }
+        ]
+      }
+    ],
+    "short": []
+  }
+];
+
+    /**
+     * =========================================================================
+     * QUẢN LÝ TRẠNG THÁI & LƯU TIẾN ĐỘ CỤC BỘ (localStorage)
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'cn11_hk1_co_khi_state_v1';
+
+    let state = {
+      currentLessonId: 'bai1',
+      answers: {},       // { questionId: value }
+      submitted: {},     // { lessonId: boolean }
+      showAllAns: {},    // { lessonId: boolean }
+      revealedQ: {},     // { questionId: boolean }
+      theoryOpen: {},    // { cardId: boolean }
+      theoryDone: {}     // { cardId: boolean }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (err) {
+        console.warn('Không thể đọc dữ liệu lưu cục bộ:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Không thể lưu dữ liệu cục bộ:', err);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * HỖ TRỢ CHUẨN HÓA ĐÁP ÁN TRẢ LỜI NGẮN & TÍNH ĐIỂM
+     * =========================================================================
+     */
+    function normalizeNumberInput(str) {
+      if (str === undefined || str === null) return '';
+      return String(str)
+        .trim()
+        .replace(/\s+/g, '')
+        .replace(/−/g, '-')
+        .replace(/,/g, '.');
+    }
+
+    function isShortAnswerCorrect(userVal, correctVal) {
+      const u = normalizeNumberInput(userVal);
+      const c = normalizeNumberInput(correctVal);
+      if (!u) return false;
+      const uNum = Number(u);
+      const cNum = Number(c);
+      if (!Number.isNaN(uNum) && !Number.isNaN(cNum)) {
+        return Math.abs(uNum - cNum) < 1e-6;
+      }
+      return u.toLowerCase() === c.toLowerCase();
+    }
+
+    function calculateLessonScore(lesson) {
+      if (lesson.type !== 'quiz') return null;
+      let earned = 0;
+      let maxPts = 0;
+      let mcqCorrect = 0;
+      let tfItemCorrect = 0;
+      let tfItemTotal = 0;
+      let shortCorrect = 0;
+      let answeredCount = 0;
+      let totalItems = 0;
+
+      // Phần I: Trắc nghiệm 4 phương án (0,25 điểm/câu)
+      lesson.mcq.forEach((item) => {
+        maxPts += 0.25;
+        totalItems += 1;
+        const userAns = state.answers[item.id];
+        if (userAns !== undefined && userAns !== null) {
+          answeredCount += 1;
+          if (userAns === item.ans) {
+            earned += 0.25;
+            mcqCorrect += 1;
+          }
+        }
+      });
+
+      // Phần II: Trắc nghiệm Đúng/Sai (0,25 điểm/ý đúng)
+      lesson.tf.forEach((q) => {
+        q.items.forEach((sub) => {
+          maxPts += 0.25;
+          tfItemTotal += 1;
+          totalItems += 1;
+          const key = `${q.id}_${sub.key}`;
+          const userAns = state.answers[key];
+          if (userAns !== undefined && userAns !== null) {
+            answeredCount += 1;
+            if (userAns === sub.ans) {
+              earned += 0.25;
+              tfItemCorrect += 1;
+            }
+          }
+        });
+      });
+
+      // Phần III: Trắc nghiệm trả lời ngắn (0,5 điểm/câu)
+      lesson.short.forEach((item) => {
+        maxPts += 0.5;
+        totalItems += 1;
+        const userAns = state.answers[item.id];
+        if (userAns !== undefined && String(userAns).trim() !== '') {
+          answeredCount += 1;
+          if (isShortAnswerCorrect(userAns, item.ans)) {
+            earned += 0.5;
+            shortCorrect += 1;
+          }
+        }
+      });
+
+      const scale10 = maxPts > 0 ? (earned / maxPts) * 10 : 0;
+
+      return {
+        earned,
+        maxPts,
+        scale10,
+        mcqCorrect,
+        mcqTotal: lesson.mcq.length,
+        tfItemCorrect,
+        tfItemTotal,
+        shortCorrect,
+        shortTotal: lesson.short.length,
+        answeredCount,
+        totalItems
+      };
+    }
+
+    /**
+     * =========================================================================
+     * GIAO DIỆN THÔNG BÁO (TOAST & MODAL)
+     * =========================================================================
+     */
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2400);
+    }
+
+    let modalCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      modalCallback = onConfirm;
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+      modalCallback = null;
+    }
+
+    document.getElementById('modalCancelBtn').addEventListener('click', closeConfirmModal);
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') closeConfirmModal();
+    });
+    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+      const cb = modalCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    });
+
+    /**
+     * =========================================================================
+     * HIỂN THỊ GIAO DIỆN CHÍNH
+     * =========================================================================
+     */
+    function getCurrentLesson() {
+      return LESSONS.find((l) => l.id === state.currentLessonId) || LESSONS[0];
+    }
+
+    function updateOverallProgress() {
+      const quizLessons = LESSONS.filter((l) => l.type === 'quiz');
+      const doneCount = quizLessons.filter((l) => state.submitted[l.id]).length;
+      const pct = Math.round((doneCount / quizLessons.length) * 100);
+      document.getElementById('overallProgressText').textContent = `${doneCount}/${quizLessons.length} bài đã nộp`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('lessonTabs');
+      container.innerHTML = LESSONS.map((lesson) => {
+        const isActive = lesson.id === state.currentLessonId;
+        const isDone = lesson.type === 'quiz'
+          ? Boolean(state.submitted[lesson.id])
+          : lesson.cards.every((c) => state.theoryDone[c.id]);
+
+        const baseCls = isActive
+          ? 'bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-600/20'
+          : 'bg-slate-100 text-slate-700 hover:bg-slate-200';
+
+        return `
+          <button
+            type="button"
+            data-lesson-id="${lesson.id}"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 whitespace-nowrap active:scale-95 ${baseCls}"
+          >
+            <span>${lesson.shortTitle}</span>
+            ${isDone ? `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full ${isActive ? 'bg-white/25 text-white' : 'bg-emerald-100 text-emerald-700'} text-[10px] font-bold">✓</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button[data-lesson-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.currentLessonId = btn.dataset.lessonId;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderLessonBanner(lesson) {
+      const banner = document.getElementById('lessonBanner');
+      if (lesson.type === 'theory') {
+        const doneCards = lesson.cards.filter((c) => state.theoryDone[c.id]).length;
+        banner.innerHTML = `
+          <div class="bg-gradient-to-br from-indigo-600 to-blue-600 text-white rounded-2xl p-4 sm:p-5 shadow-md">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-semibold mb-2">
+                  Tự luận trọng tâm
+                </span>
+                <h2 class="text-lg sm:text-xl font-extrabold leading-snug">${esc(lesson.title)}</h2>
+                <p class="text-xs sm:text-sm text-indigo-100 mt-1">${esc(lesson.subtitle)}</p>
+              </div>
+              <div class="shrink-0 bg-white/15 rounded-xl px-3 py-2 text-center">
+                <div class="text-lg font-extrabold">${doneCards}/${lesson.cards.length}</div>
+                <div class="text-[10px] uppercase tracking-wide text-indigo-100">Đã thuộc</div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const stats = calculateLessonScore(lesson);
+      const isSubmitted = Boolean(state.submitted[lesson.id]);
+      const showAll = Boolean(state.showAllAns[lesson.id]);
+
+      let scoreCardHtml = '';
+      if (isSubmitted) {
+        const scoreStr = stats.scale10.toFixed(2).replace('.', ',');
+        const earnedStr = stats.earned.toFixed(2).replace('.', ',');
+        const maxStr = stats.maxPts.toFixed(2).replace('.', ',');
+        let badgeText = 'Cần ôn thêm';
+        let badgeColor = 'bg-rose-100 text-rose-700';
+        if (stats.scale10 >= 8) {
+          badgeText = 'Xuất sắc!';
+          badgeColor = 'bg-emerald-100 text-emerald-700';
+        } else if (stats.scale10 >= 6.5) {
+          badgeText = 'Khá tốt!';
+          badgeColor = 'bg-amber-100 text-amber-700';
+        }
+
+        scoreCardHtml = `
+          <div class="mt-3 bg-white rounded-2xl p-4 border-2 border-indigo-200 shadow-sm animate-fade">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Kết quả bài làm</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeColor}">${badgeText}</span>
+                </div>
+                <div class="mt-1 flex items-baseline gap-2">
+                  <span class="text-3xl font-extrabold text-indigo-700">${scoreStr}</span>
+                  <span class="text-sm font-semibold text-slate-500">/ 10 điểm</span>
+                  <span class="text-xs text-slate-400">(${earnedStr}/${maxStr}đ gốc)</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-center w-full sm:w-auto">
+                <div class="bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-100">
+                  <div class="text-xs text-slate-500">ABCD</div>
+                  <div class="text-sm font-extrabold text-slate-800">${stats.mcqCorrect}/${stats.mcqTotal}</div>
+                </div>
+                <div class="bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-100">
+                  <div class="text-xs text-slate-500">Đúng/Sai</div>
+                  <div class="text-sm font-extrabold text-slate-800">${stats.tfItemCorrect}/${stats.tfItemTotal} ý</div>
+                </div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-500 mt-3 pt-2.5 border-t border-slate-100">
+              Đáp án và hướng dẫn giải (nếu có trong tài liệu) đã được mở khóa ngay dưới mỗi câu hỏi bên dưới.
+            </p>
+          </div>
+        `;
+      }
+
+      banner.innerHTML = `
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
+              ${lesson.mcq.length} câu ABCD • ${lesson.tf.length} câu Đúng/Sai
+            </span>
+            <span class="text-xs font-semibold ${stats.answeredCount === stats.totalItems ? 'text-emerald-600' : 'text-slate-500'}">
+              Đã làm: ${stats.answeredCount}/${stats.totalItems} mục
+            </span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${esc(lesson.title)}</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">${esc(lesson.subtitle)}</p>
+          ${showAll && !isSubmitted ? `
+            <div class="mt-3 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium flex items-center justify-between gap-2">
+              <span>Đang bật chế độ <strong>Xem đáp án cả bài</strong>. Bạn vẫn có thể làm bài hoặc ẩn đáp án ở thanh dưới.</span>
+            </div>
+          ` : ''}
+        </div>
+        ${scoreCardHtml}
+      `;
+    }
+
+    function renderQuizContent(lesson) {
+      const container = document.getElementById('lessonContent');
+      const isSubmitted = Boolean(state.submitted[lesson.id]);
+      const showAll = Boolean(state.showAllAns[lesson.id]);
+      const letters = ['A', 'B', 'C', 'D'];
+      let html = '';
+
+      // PHẦN I: TRẮC NGHIỆM 4 PHƯƠNG ÁN
+      if (lesson.mcq.length) {
+        html += `
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">PHẦN I</span>
+                Trắc nghiệm 4 phương án
+              </h3>
+              <span class="text-xs text-slate-500 font-medium">0,25 đ/câu</span>
+            </div>
+        `;
+
+        lesson.mcq.forEach((item, idx) => {
+          const userAns = state.answers[item.id];
+          const reveal = isSubmitted || showAll || Boolean(state.revealedQ[item.id]);
+          const optionsHtml = item.options.map((opt, optIdx) => {
+            const isSelected = userAns === optIdx;
+            const isCorrect = optIdx === item.ans;
+            let optCls = 'bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/40';
+            let badgeCls = 'bg-white border-slate-300 text-slate-600';
+            if (reveal) {
+              if (isCorrect) {
+                optCls = 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-1 ring-emerald-500/30';
+                badgeCls = 'bg-emerald-600 border-emerald-600 text-white';
+              } else if (isSelected && !isCorrect) {
+                optCls = 'bg-rose-50 border-rose-400 text-rose-900';
+                badgeCls = 'bg-rose-500 border-rose-500 text-white';
+              }
+            } else if (isSelected) {
+              optCls = 'bg-indigo-50 border-indigo-600 text-indigo-950 ring-1 ring-indigo-600/20';
+              badgeCls = 'bg-indigo-600 border-indigo-600 text-white';
+            }
+            return `
+              <button type="button" data-mcq-id="${item.id}" data-opt-idx="${optIdx}"
+                class="w-full text-left p-3 rounded-xl border transition flex items-start gap-2.5 active:scale-[0.99] ${optCls}">
+                <span class="shrink-0 w-6 h-6 rounded-lg border text-xs font-bold flex items-center justify-center mt-0.5 ${badgeCls}">${letters[optIdx]}</span>
+                <span class="text-sm leading-relaxed flex-1">${esc(opt)}</span>
+              </button>
+            `;
+          }).join('');
+
+          let statusTag = '';
+          if (reveal) {
+            if (userAns === item.ans) {
+              statusTag = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Chính xác</span>`;
+            } else if (userAns !== undefined) {
+              statusTag = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Chưa đúng</span>`;
+            } else {
+              statusTag = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Đáp án: ${letters[item.ans]}</span>`;
+            }
+          }
+
+          html += `
+            <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="text-sm sm:text-[15px] font-medium text-slate-900 leading-relaxed">
+                  <span class="font-extrabold text-indigo-700 mr-1">Câu ${item.num ?? (idx + 1)}:</span>${esc(item.q)}
+                </div>
+                <div class="shrink-0">${statusTag}</div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optionsHtml}</div>
+              ${!(isSubmitted || showAll) ? `
+                <div class="mt-3 flex items-center justify-end">
+                  <button type="button" data-reveal-q="${item.id}"
+                    class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 transition">
+                    ${reveal ? 'Ẩn lời giải câu này' : 'Xem đáp án câu này'}
+                  </button>
+                </div>
+              ` : ''}
+              ${reveal ? `
+                <div class="mt-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm text-slate-700 leading-relaxed animate-fade">
+                  <span class="font-bold text-emerald-800">Đáp án đúng: ${letters[item.ans]}.</span>${item.exp ? ` ${esc(item.exp)}` : ''}
+                </div>
+              ` : ''}
+            </article>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      // PHẦN II: TRẮC NGHIỆM ĐÚNG / SAI
+      if (lesson.tf.length) {
+        html += `
+          <div class="space-y-3.5 pt-2">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-700 text-xs font-bold">PHẦN II</span>
+                Trắc nghiệm Đúng / Sai
+              </h3>
+              <span class="text-xs text-slate-500 font-medium">0,25 đ/ý đúng</span>
+            </div>
+        `;
+
+        lesson.tf.forEach((q, qIdx) => {
+          const reveal = isSubmitted || showAll || Boolean(state.revealedQ[q.id]);
+          const subHtml = q.items.map((sub) => {
+            const ansKey = `${q.id}_${sub.key}`;
+            const userVal = state.answers[ansKey];
+            const getBtnCls = (btnVal) => {
+              const selected = userVal === btnVal;
+              if (reveal) {
+                if (sub.ans === btnVal) return 'bg-emerald-600 text-white border-emerald-600 shadow-xs';
+                if (selected && sub.ans !== btnVal) return 'bg-rose-500 text-white border-rose-500';
+                return 'bg-white text-slate-400 border-slate-200';
+              }
+              if (selected) return btnVal
+                ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                : 'bg-slate-800 text-white border-slate-800 shadow-xs';
+              return 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50';
+            };
+            return `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <p class="text-sm text-slate-800 leading-relaxed flex-1">
+                    <span class="font-extrabold text-sky-700 mr-1">${sub.key})</span>${esc(sub.text)}
+                  </p>
+                  <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                    <button type="button" data-tf-key="${ansKey}" data-tf-val="true"
+                      class="px-3.5 py-2 rounded-xl border text-xs font-bold transition active:scale-95 min-w-[68px] ${getBtnCls(true)}">Đúng</button>
+                    <button type="button" data-tf-key="${ansKey}" data-tf-val="false"
+                      class="px-3.5 py-2 rounded-xl border text-xs font-bold transition active:scale-95 min-w-[68px] ${getBtnCls(false)}">Sai</button>
+                  </div>
+                </div>
+                ${reveal ? `
+                  <div class="mt-2.5 pt-2 border-t border-slate-200 text-xs text-slate-600 leading-relaxed animate-fade">
+                    <span class="font-bold ${sub.ans ? 'text-emerald-700' : 'text-rose-700'}">[${sub.ans ? 'ĐÚNG' : 'SAI'}]</span>
+                    ${esc(sub.exp)}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('');
+
+          html += `
+            <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <div class="text-sm sm:text-[15px] font-medium text-slate-900 leading-relaxed mb-3">
+                <span class="font-extrabold text-sky-700 mr-1">Câu ${q.num ?? (qIdx + 1)}:</span>${esc(q.stem)}
+              </div>
+              <div class="space-y-2.5">${subHtml}</div>
+              ${!(isSubmitted || showAll) ? `
+                <div class="mt-3 flex items-center justify-end">
+                  <button type="button" data-reveal-q="${q.id}"
+                    class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 transition">
+                    ${reveal ? 'Ẩn lời giải câu này' : 'Xem đáp án câu này'}
+                  </button>
+                </div>
+              ` : ''}
+            </article>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      // PHẦN III: TRẢ LỜI NGẮN (được giữ tương thích với bộ máy chấm điểm của file mẫu)
+      if (lesson.short.length) {
+        html += `
+          <div class="space-y-3.5 pt-2">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-violet-100 text-violet-700 text-xs font-bold">PHẦN III</span>
+                Trắc nghiệm Trả lời ngắn
+              </h3>
+              <span class="text-xs text-slate-500 font-medium">0,5 đ/câu</span>
+            </div>
+        `;
+        lesson.short.forEach((item, idx) => {
+          const userVal = state.answers[item.id] ?? '';
+          const reveal = isSubmitted || showAll || Boolean(state.revealedQ[item.id]);
+          const isCorrect = isShortAnswerCorrect(userVal, item.ans);
+          let inputBorder = 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/20 bg-white';
+          if (reveal) inputBorder = isCorrect
+            ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
+            : 'border-rose-300 bg-rose-50 text-rose-900';
+          html += `
+            <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <div class="text-sm sm:text-[15px] font-medium text-slate-900 leading-relaxed mb-3">
+                <span class="font-extrabold text-violet-700 mr-1">Câu ${item.num ?? (idx + 1)}:</span>${esc(item.q)}
+              </div>
+              <div class="flex items-center gap-2 max-w-xs">
+                <input type="text" inputmode="decimal" autocomplete="off" placeholder="Nhập đáp số..."
+                  value="${esc(userVal)}" data-short-id="${item.id}"
+                  class="w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold outline-none focus:ring-4 transition ${inputBorder}" />
+                <span class="shrink-0 px-3 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200">${esc(item.unit)}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1.5">Có thể nhập dấu phẩy (,) hoặc dấu chấm (.) cho số thập phân.</p>
+              ${reveal ? `<div class="mt-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm text-slate-700 leading-relaxed">Đáp số đúng: ${esc(item.ans)} ${esc(item.unit)}. ${esc(item.exp)}</div>` : ''}
+            </article>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+      attachQuizListeners(lesson);
+    }
+
+
+    function renderTheoryContent(lesson) {
+      const container = document.getElementById('lessonContent');
+      container.innerHTML = lesson.cards.map((card) => {
+        const isOpen = Boolean(state.theoryOpen[card.id]);
+        const isDone = Boolean(state.theoryDone[card.id]);
+        return `
+          <article class="bg-white rounded-2xl border ${isDone ? 'border-emerald-300' : 'border-slate-200'} shadow-xs overflow-hidden">
+            <button
+              type="button"
+              data-theory-toggle="${card.id}"
+              class="w-full text-left p-4 flex items-start justify-between gap-3 hover:bg-slate-50 transition"
+            >
+              <div class="text-sm sm:text-[15px] font-bold text-slate-900 leading-relaxed flex-1">
+                ${card.q}
+              </div>
+              <span class="shrink-0 w-7 h-7 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-sm font-bold transition-transform ${isOpen ? 'rotate-180' : ''}">
+                ▾
+              </span>
+            </button>
+
+            ${isOpen ? `
+              <div class="px-4 pb-4 pt-2 border-t border-slate-100 bg-slate-50/60 animate-fade">
+                <div class="text-xs font-bold uppercase tracking-wide text-indigo-600 mb-2">Hướng dẫn trả lời</div>
+                ${card.a}
+                <div class="mt-4 pt-3 border-t border-slate-200/80 flex justify-end">
+                  <button
+                    type="button"
+                    data-theory-done="${card.id}"
+                    class="px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95 ${isDone ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700 hover:bg-emerald-50 hover:border-emerald-400'}"
+                  >
+                    ${isDone ? '✓ Đã thuộc câu này' : 'Đánh dấu đã thuộc'}
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <div class="px-4 pb-3 flex items-center justify-between">
+                <span class="text-xs text-slate-400">Chạm vào câu hỏi để xem đáp án gợi ý</span>
+                ${isDone ? `<span class="text-[11px] font-bold text-emerald-600">✓ Đã thuộc</span>` : ''}
+              </div>
+            `}
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-theory-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.theoryToggle;
+          state.theoryOpen[id] = !state.theoryOpen[id];
+          saveState();
+          renderTheoryContent(lesson);
+        });
+      });
+
+      container.querySelectorAll('[data-theory-done]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.theoryDone;
+          state.theoryDone[id] = !state.theoryDone[id];
+          saveState();
+          renderTabs();
+          renderLessonBanner(lesson);
+          renderTheoryContent(lesson);
+        });
+      });
+    }
+
+    function attachQuizListeners(lesson) {
+      const container = document.getElementById('lessonContent');
+
+      // Chọn đáp án Trắc nghiệm 4 phương án
+      container.querySelectorAll('button[data-mcq-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const qId = btn.dataset.mcqId;
+          const optIdx = Number(btn.dataset.optIdx);
+          state.answers[qId] = optIdx;
+          saveState();
+          renderLessonBanner(lesson);
+          renderQuizContent(lesson);
+        });
+      });
+
+      // Chọn Đúng / Sai
+      container.querySelectorAll('button[data-tf-key]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.tfKey;
+          const val = btn.dataset.tfVal === 'true';
+          state.answers[key] = val;
+          saveState();
+          renderLessonBanner(lesson);
+          renderQuizContent(lesson);
+        });
+      });
+
+      // Nhập Trả lời ngắn (không render lại toàn bộ khi đang gõ để tránh mất focus trên mobile)
+      container.querySelectorAll('input[data-short-id]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const id = inp.dataset.shortId;
+          state.answers[id] = inp.value;
+          saveState();
+          renderLessonBanner(lesson);
+        });
+      });
+
+      // Nút Xem/Ẩn đáp án cho từng câu riêng lẻ
+      container.querySelectorAll('button[data-reveal-q]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.revealQ;
+          state.revealedQ[id] = !state.revealedQ[id];
+          saveState();
+          renderQuizContent(lesson);
+        });
+      });
+    }
+
+    function renderLessonNavFooter(lesson) {
+      const idx = LESSONS.findIndex((l) => l.id === lesson.id);
+      const prev = idx > 0 ? LESSONS[idx - 1] : null;
+      const next = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
+      const footer = document.getElementById('lessonNavFooter');
+
+      footer.innerHTML = `
+        <div>
+          ${prev ? `
+            <button type="button" data-jump="${prev.id}" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-100 active:scale-95 transition">
+              ← ${prev.shortTitle}
+            </button>
+          ` : ''}
+        </div>
+        <div>
+          ${next ? `
+            <button type="button" data-jump="${next.id}" class="px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs sm:text-sm font-bold hover:bg-indigo-100 active:scale-95 transition">
+              Tiếp: ${next.shortTitle} →
+            </button>
+          ` : ''}
+        </div>
+      `;
+
+      footer.querySelectorAll('button[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.currentLessonId = btn.dataset.jump;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderBottomActionBar(lesson) {
+      const bar = document.getElementById('actionBarInner');
+
+      if (lesson.type === 'theory') {
+        const allOpen = lesson.cards.every((c) => state.theoryOpen[c.id]);
+        bar.innerHTML = `
+          <button id="toggleAllTheoryBtn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
+            ${allOpen ? 'Thu gọn tất cả câu trả lời' : 'Mở xem tất cả đáp án lý thuyết'}
+          </button>
+        `;
+        document.getElementById('toggleAllTheoryBtn').addEventListener('click', () => {
+          const target = !allOpen;
+          lesson.cards.forEach((c) => {
+            state.theoryOpen[c.id] = target;
+          });
+          saveState();
+          renderTheoryContent(lesson);
+          renderBottomActionBar(lesson);
+        });
+        return;
+      }
+
+      const isSubmitted = Boolean(state.submitted[lesson.id]);
+      const showAll = Boolean(state.showAllAns[lesson.id]);
+
+      bar.innerHTML = `
+        <button
+          id="resetLessonBtn"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold active:scale-95 transition shrink-0"
+          title="Xóa bài làm để làm lại"
+        >
+          Làm lại
+        </button>
+
+        <button
+          id="toggleShowAllBtn"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold active:scale-95 transition shrink-0 ${showAll ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-white border-indigo-200 text-indigo-700 hover:bg-indigo-50'}"
+        >
+          ${showAll ? 'Ẩn đáp án' : 'Xem đáp án'}
+        </button>
+
+        <button
+          id="submitLessonBtn"
+          type="button"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm active:scale-[0.98] transition"
+        >
+          ${isSubmitted ? 'Chấm lại điểm' : 'Nộp bài & Chấm điểm'}
+        </button>
+      `;
+
+      // Nút Nộp bài & Chấm điểm
+      document.getElementById('submitLessonBtn').addEventListener('click', () => {
+        const stats = calculateLessonScore(lesson);
+        const doSubmit = () => {
+          state.submitted[lesson.id] = true;
+          state.showAllAns[lesson.id] = true;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast(`Đã chấm xong ${lesson.shortTitle}: ${stats.scale10.toFixed(2).replace('.', ',')} / 10 điểm!`);
+        };
+
+        if (!isSubmitted && stats.answeredCount < stats.totalItems) {
+          openConfirmModal(
+            'Bạn chưa làm hết các câu hỏi',
+            `Bạn mới hoàn thành ${stats.answeredCount}/${stats.totalItems} mục của ${lesson.shortTitle}. Bạn vẫn muốn nộp bài để chấm điểm và xem đáp án ngay chứ?`,
+            doSubmit
+          );
+        } else {
+          doSubmit();
+        }
+      });
+
+      // Nút Xem / Ẩn đáp án toàn bài
+      document.getElementById('toggleShowAllBtn').addEventListener('click', () => {
+        if (isSubmitted && showAll) {
+          state.submitted[lesson.id] = false;
+          state.showAllAns[lesson.id] = false;
+        } else {
+          state.showAllAns[lesson.id] = !showAll;
+        }
+        saveState();
+        renderApp();
+        showToast(state.showAllAns[lesson.id] ? 'Đã mở đáp án & lời giải toàn bài.' : 'Đã ẩn đáp án bài này.');
+      });
+
+      // Nút Làm lại bài hiện tại
+      document.getElementById('resetLessonBtn').addEventListener('click', () => {
+        openConfirmModal(
+          `Làm lại ${lesson.shortTitle}?`,
+          'Toàn bộ lựa chọn và kết quả của bài này sẽ được xóa để bạn luyện tập lại từ đầu.',
+          () => {
+            lesson.mcq.forEach((item) => {
+              delete state.answers[item.id];
+              delete state.revealedQ[item.id];
+            });
+            lesson.tf.forEach((q) => {
+              delete state.revealedQ[q.id];
+              q.items.forEach((sub) => {
+                delete state.answers[`${q.id}_${sub.key}`];
+              });
+            });
+            lesson.short.forEach((item) => {
+              delete state.answers[item.id];
+              delete state.revealedQ[item.id];
+            });
+            state.submitted[lesson.id] = false;
+            state.showAllAns[lesson.id] = false;
+            saveState();
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Đã làm mới ${lesson.shortTitle}.`);
+          }
+        );
+      });
+    }
+
+    function renderApp() {
+      const lesson = getCurrentLesson();
+      updateOverallProgress();
+      renderTabs();
+      renderLessonBanner(lesson);
+      if (lesson.type === 'theory') {
+        renderTheoryContent(lesson);
+      } else {
+        renderQuizContent(lesson);
+      }
+      renderLessonNavFooter(lesson);
+      renderBottomActionBar(lesson);
+    }
+
+    // Khởi tạo ứng dụng khi tải xong trang
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
