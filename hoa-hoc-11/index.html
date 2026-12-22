@@ -1,94 +1,1657 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hóa học 11 – Trò chơi ôn tập HKI</title>
-<style>
-:root{--bg:#f4f7fb;--panel:#fff;--text:#172033;--muted:#64748b;--line:#dce4ef;--accent:#4f46e5;--soft:#eef2ff;--good:#15803d;--bad:#dc2626;--shadow:0 12px 35px #24324b12}
-[data-theme=dark]{--bg:#101522;--panel:#192233;--text:#edf2ff;--muted:#a5b2c7;--line:#303d52;--accent:#a5b4fc;--soft:#27314a;--good:#4ade80;--bad:#fb7185;--shadow:0 12px 35px #0005}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;transition:.2s}
-header{padding:26px 18px 20px;background:linear-gradient(135deg,#312e81,#4f46e5 55%,#0e7490);color:white}
-.wrap{max-width:1050px;margin:auto;padding:0 16px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center}.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;font-weight:700}h1{margin:5px 0;font-size:clamp(24px,4vw,36px);line-height:1.2}.sub{opacity:.86;margin:7px 0 0}.theme{border:1px solid #ffffff66;background:#ffffff18;color:white;border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700}
-main{padding:22px 0 50px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:650}.tab.active,.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.grid{display:grid;grid-template-columns: minmax(0,1fr) 270px;gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:14px}.progress{height:8px;background:var(--soft);border-radius:10px;overflow:hidden;margin:12px 0 22px}.bar{height:100%;background:var(--accent);width:0;transition:.2s}.qtitle{font-size:19px;font-weight:750;margin:12px 0 18px}.options{display:grid;gap:10px}.opt{display:flex;gap:11px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:13px 14px;border-radius:13px;cursor:pointer}.opt:hover{border-color:var(--accent);background:var(--soft)}.opt.selected{border:2px solid var(--accent);background:var(--soft);padding:12px 13px}.opt.correct{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))}.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}.letter{font-weight:800;color:var(--accent);min-width:22px}.explain{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--muted)}.actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:18px}.side h3{margin:0 0 10px}.side p{color:var(--muted);font-size:14px}.stat{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.jump{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:14px}.jump button{padding:8px 0;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}.jump button.done{background:var(--soft);border-color:var(--accent)}.jump button.current{outline:2px solid var(--accent)}.result{font-size:26px;font-weight:850}.hidden{display:none!important}.small{font-size:13px;color:var(--muted)}.review-item{border-bottom:1px solid var(--line);padding:12px 0}.review-item:last-child{border:0}.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:var(--soft);font-size:12px;color:var(--muted)}@media(max-width:780px){.grid{grid-template-columns:1fr}.side{order:-1}.card{padding:16px}.top{align-items:flex-start}}
-</style></head>
-<body>
-<header><div class="wrap"><div class="top"><div><div class="eyebrow">Bộ đề cương cuối học kì I · Hóa học 11</div><h1>Trò chơi ôn tập Hóa học</h1><p class="sub">Chọn chương, luyện trắc nghiệm và xem lại đáp án ngay sau mỗi câu.</p></div><button class="theme" id="themeBtn">🌙 Dark mode</button></div></div></header>
-<main class="wrap">
-<nav class="tabs" id="tabs"></nav>
-<div class="grid"><section class="card" id="quiz">
-<div class="meta"><span id="chapterLabel"></span><span id="countLabel"></span></div><div class="progress"><div class="bar" id="bar"></div></div>
-<div id="questionArea"></div>
-<div class="actions"><button class="btn" id="prev">← Câu trước</button><div><button class="btn" id="check">Kiểm tra</button> <button class="btn primary" id="next">Câu tiếp →</button></div></div>
-</section>
-<aside class="card side"><h3>📚 Tiến độ học tập</h3><div class="stat"><span>Đã trả lời</span><b id="answered">0</b></div><div class="stat"><span>Đúng</span><b id="right">0</b></div><div class="stat"><span>Điểm tạm tính</span><b id="score">0%</b></div><p>Chọn đáp án rồi nhấn “Kiểm tra” để xem kết quả và giải thích.</p><button class="btn primary" style="width:100%" id="finish">Nộp bài chương này</button><button class="btn" style="width:100%;margin-top:8px" id="reset">Làm lại chương</button><div class="jump" id="jump"></div></aside></div>
-<section class="card hidden" id="resultPanel" style="margin-top:16px"><h2>Kết quả ôn tập</h2><div class="result" id="resultScore"></div><p id="resultText"></p><div id="review"></div></section>
-</main>
-<script>
-const chapters=[
-{title:"Chương 1: Cân bằng hóa học",questions:[
-["Ở trạng thái cân bằng hóa học, đại lượng nào sau đây bằng nhau?",["Nồng độ các chất","Tốc độ phản ứng thuận và nghịch","Khối lượng chất tham gia và sản phẩm","Số mol các chất"],1,"Cân bằng động khi tốc độ thuận bằng tốc độ nghịch."],
-["Khi tăng áp suất, cân bằng N₂(g) + 3H₂(g) ⇌ 2NH₃(g) chuyển dịch theo chiều nào?",["Chiều nghịch","Không chuyển dịch","Chiều thuận","Phân hủy NH₃ hoàn toàn"],2,"Tăng áp suất ưu tiên phía có số mol khí ít hơn: 2 mol thay vì 4 mol."],
-["Với phản ứng tỏa nhiệt, khi tăng nhiệt độ thì cân bằng chuyển dịch theo chiều nào?",["Chiều thuận","Chiều nghịch","Không đổi","Tạo thêm chất xúc tác"],1,"Tăng nhiệt độ ưu tiên chiều thu nhiệt, tức chiều nghịch."],
-["Chất nào là base theo Brønsted–Lowry trong phản ứng NH₃ + H₂O ⇌ NH₄⁺ + OH⁻ (chiều thuận)?",["NH₃","H₂O","NH₄⁺","OH⁻"],0,"NH₃ nhận proton H⁺ nên là base."],
-["Trong phản ứng CH₃COOH + H₂O ⇌ CH₃COO⁻ + H₃O⁺, acid ở chiều thuận là chất nào?",["H₂O","CH₃COO⁻","CH₃COOH","H₃O⁺"],2,"CH₃COOH cho proton H⁺ cho nước."],
-["Dung dịch NaCl dẫn điện vì nguyên nhân nào?",["NaCl có vị mặn","NaCl phân li thành ion trong nước","Phân tử NaCl chuyển động tự do","Có electron tự do trong dung dịch"],1,"Các ion Na⁺ và Cl⁻ chuyển động có hướng giúp dung dịch dẫn điện."],
-["Dãy nào gồm toàn chất điện li mạnh?",["HCl, H₃PO₄, NaOH","H₂SO₄, MgCl₂, Al₂(SO₄)₃, Ba(OH)₂","HNO₃, CH₃COOH, KOH","H₂S, HF, NaCl"],1,"Acid mạnh, base mạnh và phần lớn muối tan là chất điện li mạnh."],
-["Biểu thức Kc của phản ứng aA + bB ⇌ cC + dD là gì?",["[A]ᵃ[B]ᵇ/[C]ᶜ[D]ᵈ","[C]ᶜ[D]ᵈ/[A]ᵃ[B]ᵇ","[C]+[D]/[A]+[B]","[A][B][C][D]"],1,"Kc bằng tích nồng độ sản phẩm lũy thừa hệ số chia cho tích nồng độ chất đầu lũy thừa hệ số."],
-["Chất xúc tác có tác dụng gì đối với cân bằng hóa học?",["Làm cân bằng chuyển dịch thuận","Làm tăng hằng số cân bằng","Làm cân bằng chuyển dịch nghịch","Không làm chuyển dịch cân bằng, chỉ giúp đạt cân bằng nhanh hơn"],3,"Chất xúc tác làm tăng tốc độ cả hai chiều như nhau."],
-["Ở trạng thái cân bằng, nồng độ các chất trong hệ kín như thế nào?",["Luôn bằng nhau","Không thay đổi theo thời gian","Đều bằng 0","Liên tục tăng"],1,"Cân bằng động có nồng độ các chất không đổi theo thời gian."],
-["Dung dịch acid có pH bằng bao nhiêu ở 25°C?",["Lớn hơn 7","Bằng 7","Nhỏ hơn 7","Luôn bằng 0"],2,"Môi trường acid có pH < 7."],
-["Dung dịch base có pH bằng bao nhiêu ở 25°C?",["Nhỏ hơn 7","Lớn hơn 7","Bằng 7","Không xác định"],1,"Môi trường base có pH > 7."],
-["Chất nào sau đây là chất điện li yếu?",["HCl","NaOH","CH₃COOH","KNO₃"],2,"CH₃COOH là acid yếu, chỉ phân li một phần trong nước."],
-["Khi thêm sản phẩm vào hệ cân bằng, cân bằng thường chuyển dịch theo chiều nào?",["Chiều thuận","Chiều nghịch","Không đổi","Ngừng phản ứng"],1,"Hệ chuyển dịch theo chiều tiêu thụ bớt sản phẩm vừa thêm."],
-["Trong phản ứng thuận nghịch, dấu ⇌ biểu thị điều gì?",["Phản ứng chỉ xảy ra một chiều","Phản ứng xảy ra theo hai chiều ngược nhau","Phản ứng không cần điều kiện","Phản ứng luôn hoàn toàn"],1,"Kí hiệu biểu thị phản ứng thuận nghịch."]
-]},
-{title:"Chương 2: Nitrogen và sulfur",questions:[
-["Trong phân tử N₂ có loại liên kết nào?",["Một liên kết đơn","Một liên kết đôi","Một liên kết ba","Hai liên kết ba"],2,"Hai nguyên tử nitrogen liên kết với nhau bằng liên kết ba."],
-["Số liên kết σ và π trong phân tử N₂ lần lượt là:",["2 và 1","1 và 2","3 và 0","0 và 3"],1,"Liên kết ba gồm 1 liên kết σ và 2 liên kết π."],
-["Số oxi hóa thấp nhất và cao nhất thường gặp của nitrogen trong hợp chất là:",["0 và +5","−3 và +5","−2 và +4","+1 và +3"],1,"Nitrogen có số oxi hóa từ −3 đến +5."],
-["Nitrogen chiếm khoảng bao nhiêu phần trăm thể tích không khí?",["21%","50%","78%","1%"],2,"Nitrogen chiếm khoảng 78% thể tích không khí khô."],
-["Trong phản ứng N₂ + 3H₂ ⇌ 2NH₃, N₂ đóng vai trò gì?",["Chất khử","Chất oxi hóa","Acid","Base"],1,"Nitrogen giảm số oxi hóa từ 0 xuống −3 nên bị khử, là chất oxi hóa."],
-["Phân tử NH₃ có dạng hình học nào?",["Đường thẳng","Tam giác phẳng","Chóp tam giác","Tứ diện đều"],2,"NH₃ có ba liên kết N–H và một cặp electron tự do, dạng chóp tam giác."],
-["Khí NH₃ làm quỳ tím ẩm chuyển sang màu gì?",["Đỏ","Xanh","Vàng","Không đổi"],1,"NH₃ tan trong nước tạo môi trường base yếu."],
-["Trong phương pháp Ostwald, NH₃ bị oxi hóa xúc tác tạo sản phẩm chính đầu tiên là:",["NO","N₂","N₂O","NO₂"],0,"NH₃ bị oxi hóa thành NO, sau đó NO tiếp tục bị oxi hóa thành NO₂."],
-["Mưa acid chủ yếu liên quan đến các khí nào?",["SO₂ và NOₓ","O₂ và N₂","CH₄ và H₂","CO và H₂"],0,"SO₂ và các oxide nitrogen có thể tạo acid khi hòa tan và chuyển hóa trong khí quyển."],
-["Khí màu nâu đỏ thường tạo ra khi Cu phản ứng với HNO₃ đặc, nóng là:",["NO","NO₂","N₂O","NH₃"],1,"NO₂ là khí màu nâu đỏ."],
-["Trong H₂SO₄, sulfur có số oxi hóa là:",["+2","+4","+6","−2"],2,"2(+1) + x + 4(−2) = 0, suy ra x = +6."],
-["Dung dịch H₂SO₄ loãng tác dụng với kim loại đứng trước H tạo khí nào?",["O₂","SO₂","H₂","N₂"],2,"Acid loãng tác dụng với nhiều kim loại đứng trước hydrogen tạo muối và H₂."],
-["Cách pha loãng H₂SO₄ đặc an toàn trong phòng thí nghiệm là:",["Rót từ từ acid vào nước và khuấy đều","Rót nước vào acid","Đổ nhanh acid vào nước","Trộn hai chất cùng lúc"],0,"Luôn rót từ từ acid vào nước, khuấy đều; không làm ngược lại."],
-["Sulfur dioxide tan trong nước tạo dung dịch có tính chất gì?",["Base mạnh","Acid yếu","Trung tính","Base yếu"],1,"SO₂ tan trong nước tạo sulfurous acid H₂SO₃."],
-["Hiện tượng phú dưỡng trong ao hồ chủ yếu do dư thừa ion nào?",["Na⁺ và K⁺","Ca²⁺ và Mg²⁺","NO₃⁻ và phosphate","Cl⁻ và sulfate"],2,"Dư thừa hợp chất nitrogen và phosphorus thúc đẩy tảo phát triển quá mức."]
-]},
-{title:"Chương 3: Đại cương hóa học hữu cơ",questions:[
-["Hợp chất hữu cơ là:",["Mọi hợp chất có carbon","Hợp chất của carbon, trừ một số hợp chất vô cơ của carbon","Chỉ các chất có trong cơ thể sống","Mọi hợp chất có hydrogen"],1,"Một số hợp chất carbon như CO, CO₂, muối carbonate, cyanide, carbide… được xếp vào hợp chất vô cơ."],
-["Hydrocarbon là hợp chất hữu cơ chỉ chứa những nguyên tố nào?",["C và H","C, H và O","C, H và N","C và O"],0,"Hydrocarbon chỉ gồm carbon và hydrogen."],
-["Chất nào sau đây là hydrocarbon?",["CH₃OH","C₂H₆","CH₃Cl","CH₃COOH"],1,"C₂H₆ chỉ chứa C và H."],
-["Liên kết hóa học chủ yếu trong hợp chất hữu cơ là:",["Liên kết ion","Liên kết kim loại","Liên kết cộng hóa trị","Liên kết hydrogen"],2,"Các nguyên tử trong hợp chất hữu cơ chủ yếu liên kết bằng liên kết cộng hóa trị."],
-["Nhóm chức của alcohol là:",["−COOH","−OH","−CHO","−CO−"],1,"Alcohol có nhóm chức hydroxyl −OH liên kết với carbon no."],
-["Nhóm chức của carboxylic acid là:",["−COOH","−OH","−NH₂","−CHO"],0,"Nhóm carboxyl −COOH đặc trưng cho acid carboxylic."],
-["Phương pháp chưng cất dựa trên sự khác nhau về:",["Màu sắc","Nhiệt độ sôi","Khối lượng riêng","Độ cứng"],1,"Các chất có nhiệt độ sôi khác nhau sẽ bay hơi và ngưng tụ ở điều kiện khác nhau."],
-["Phương pháp chiết lỏng–lỏng dựa trên sự khác nhau về:",["Độ tan trong hai dung môi không trộn lẫn","Nhiệt độ nóng chảy","Kích thước phân tử","Khối lượng phân tử"],0,"Chất phân bố khác nhau giữa hai pha lỏng không trộn lẫn."],
-["Phương pháp kết tinh thường dùng để:",["Tách chất khí","Tinh chế chất rắn dựa vào độ tan thay đổi theo nhiệt độ","Tách kim loại bằng nam châm","Đo khối lượng phân tử"],1,"Kết tinh dựa trên độ tan và sự thay đổi độ tan theo nhiệt độ."],
-["Trong sắc kí cột, pha tĩnh thường là:",["Khí trơ","Chất rắn hấp phụ","Dung dịch mẫu","Nước cất"],1,"Pha tĩnh thường là chất rắn có khả năng hấp phụ; pha động đưa mẫu đi qua."],
-["Công thức phân tử cho biết:",["Thứ tự liên kết giữa các nguyên tử","Tỉ lệ tối giản các nguyên tử","Thành phần nguyên tố và số nguyên tử mỗi nguyên tố","Cấu trúc không gian"],2,"CTPT cho biết loại nguyên tố và số nguyên tử của từng nguyên tố trong phân tử."],
-["Công thức đơn giản nhất cho biết:",["Tỉ lệ số nguyên tử tối giản giữa các nguyên tố","Số nguyên tử chính xác trong phân tử","Thứ tự liên kết","Khối lượng riêng"],0,"CTĐGN thể hiện tỉ lệ nguyên tử tối giản."],
-["Công thức đơn giản nhất của C₂H₄ là:",["C₂H₄","CH₂","CH","C₂H₂"],1,"Chia chỉ số 2 và 4 cho 2 được CH₂."],
-["Phổ hồng ngoại (IR) thường được dùng để nhận biết:",["Khối lượng phân tử chính xác","Nhóm chức trong phân tử","Số neutron","Nhiệt độ sôi"],1,"Các liên kết/nhóm chức hấp thụ bức xạ IR ở vùng số sóng đặc trưng."],
-["Trong phổ khối lượng, peak ion phân tử [M⁺] thường giúp xác định:",["Màu sắc hợp chất","Phân tử khối","Độ tan","Nhiệt độ nóng chảy"],1,"Giá trị m/z của ion phân tử thường được dùng để suy ra phân tử khối."]
-]}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Ôn tập Hóa học 11 - Học kì I</title>
+  <!-- Tải Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Phông chữ Inter sắc nét, dễ đọc trên điện thoại -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Cấu hình phông chữ mặc định và mượt mà khi cuộn trên mobile */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+
+    /* Ẩn thanh cuộn ngang cho thanh chọn bài nhưng vẫn vuốt mượt trên điện thoại */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Định dạng phân số Toán - Vật Lí gọn đẹp */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-size: 0.88em;
+      line-height: 1.05;
+    }
+    .frac-num {
+      border-bottom: 1.25px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .frac-den {
+      padding: 1px 3px 0;
+    }
+
+    /* Kiểu chữ công thức nổi bật */
+    .math-inline {
+      font-weight: 600;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+
+    /* Hiệu ứng xuất hiện nhẹ cho lời giải và hộp thoại */
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade {
+      animation: fadeSlide 0.22s ease-out;
+    }
+  
+    /* Dark mode: giữ nguyên bố cục gốc, đổi màu nền và chữ để dịu mắt */
+    html.dark body { background-color:#0b1220 !important; color:#e5edf8 !important; }
+    html.dark header, html.dark footer { background-color:rgba(17,27,45,.97) !important; border-color:#334155 !important; }
+    html.dark .bg-white { background-color:#172337 !important; }
+    html.dark .bg-slate-50 { background-color:#111d30 !important; }
+    html.dark .bg-slate-100 { background-color:#26364d !important; }
+    html.dark .bg-indigo-50 { background-color:#202d4a !important; }
+    html.dark .bg-indigo-100 { background-color:#29395c !important; }
+    html.dark .bg-emerald-50 { background-color:#15392f !important; }
+    html.dark .bg-rose-50 { background-color:#40232d !important; }
+    html.dark .bg-amber-50 { background-color:#40351f !important; }
+    html.dark .text-slate-900, html.dark .text-slate-800, html.dark .text-slate-700 { color:#e5edf8 !important; }
+    html.dark .text-slate-600, html.dark .text-slate-500, html.dark .text-slate-400 { color:#a9b8cd !important; }
+    html.dark .text-indigo-950, html.dark .text-emerald-950, html.dark .text-rose-900 { color:#edf3ff !important; }
+    html.dark .border-slate-200, html.dark .border-slate-100 { border-color:#33445d !important; }
+    html.dark .border-indigo-200 { border-color:#465a85 !important; }
+    html.dark input, html.dark textarea { background-color:#172337 !important; color:#e5edf8 !important; border-color:#465a70 !important; }
+    html.dark .hover\\:bg-slate-100:hover, html.dark .hover\\:bg-slate-200:hover { background-color:#30425b !important; }
+
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- PHẦN ĐẦU TRANG CỐ ĐỊNH -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 pt-3 pb-2">
+      <!-- Dòng tiêu đề & Tiến độ tổng -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm shrink-0">
+              CN11
+            </span>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">
+              Ôn tập Cuối kì I • Hóa học 11
+            </h1>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5 truncate">
+            Hóa học 11 • 3 chương • Có chấm điểm &amp; xem đáp án chi tiết
+          </p>
+        </div>
+
+        <!-- Nút thống kê nhanh -->
+        <div class="shrink-0 text-right">
+          <div id="overallProgressText" class="text-xs font-bold text-indigo-700">0/0 bài xong</div>
+          <div class="w-24 sm:w-28 h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+            <div id="overallProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+        <button id="themeToggle" type="button" aria-label="Bật chế độ tối" title="Bật chế độ tối" class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-lg transition">🌙</button>
+      </div>
+
+      <!-- Thanh chọn từng bài (vuốt ngang mượt trên điện thoại) -->
+      <nav aria-label="Danh sách bài ôn tập" class="mt-3 -mx-4 px-4 overflow-x-auto no-scrollbar">
+        <div id="lessonTabs" class="flex items-center gap-2 pb-1.5 w-max">
+          <!-- Các nút bài học được tạo bằng JavaScript -->
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 pt-4 pb-28">
+    <!-- Thẻ giới thiệu bài học & Bảng kết quả sau khi nộp -->
+    <section id="lessonBanner" class="mb-4"></section>
+
+    <!-- Danh sách các câu hỏi hoặc thẻ lý thuyết -->
+    <section id="lessonContent" class="space-y-6"></section>
+
+    <!-- Nút chuyển nhanh bài tiếp theo -->
+    <section id="lessonNavFooter" class="mt-8 flex items-center justify-between gap-3"></section>
+  </main>
+
+  <!-- THANH CÔNG CỤ CỐ ĐỊNH PHÍA DƯỚI (TỐI ƯU THAO TÁC NGÓN TAY TRÊN MOBILE) -->
+  <footer id="bottomActionBar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_18px_rgba(15,23,42,0.06)]">
+    <div id="actionBarInner" class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <!-- Nội dung thanh nút được cập nhật động theo bài đang mở -->
+    </div>
+  </footer>
+
+  <!-- HỘP THOẠI XÁC NHẬN TÙY CHỈNH (KHÔNG DÙNG alert/confirm) -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 animate-fade">
+      <h3 id="modalTitle" class="text-base font-bold text-slate-900">Xác nhận</h3>
+      <p id="modalMessage" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button id="modalCancelBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 active:scale-95 transition">
+          Hủy
+        </button>
+        <button id="modalConfirmBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- THÔNG BÁO NHANH (TOAST) -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg animate-fade text-center max-w-[90vw]"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * HÀM HỖ TRỢ HIỂN THỊ CÔNG THỨC TOÁN - VẬT LÍ SẮC NÉT
+     * =========================================================================
+     */
+    const frac = (num, den) =>
+      `<span class="frac"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span>`;
+    const m = (txt) => `<span class="math-inline">${txt}</span>`;
+
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>\"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;'
+      }[ch]));
+    }
+
+    /**
+     * =========================================================================
+     * DỮ LIỆU ĐẦY ĐỦ CHƯƠNG 1: DAO ĐỘNG (VẬT LÍ 11 - ÔN TẬP CUỐI KÌ I)
+     * Đã rà soát toàn bộ đáp án, kí hiệu vật lí và lời giải chi tiết.
+     * Quy ước điểm theo ma trận trường:
+     * - Trắc nghiệm 4 phương án: 0,25 điểm / câu
+     * - Trắc nghiệm Đúng/Sai: 0,25 điểm / ý đúng (4 ý = 1,0 điểm / câu)
+     * - Trắc nghiệm Trả lời ngắn: 0,5 điểm / câu
+     * =========================================================================
+     */
+    const LESSONS = [
+  {
+    "id": "hoa_chuong1",
+    "shortTitle": "Chương 1",
+    "title": "Chương 1: Cân bằng hóa học",
+    "subtitle": "Ôn tập Hóa học 11 theo đề cương cuối học kì I. Có 15 câu trắc nghiệm 4 phương án.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "hoa_c1_q1",
+        "num": 1,
+        "q": "Ở trạng thái cân bằng hóa học, đại lượng nào sau đây bằng nhau?",
+        "options": [
+          "Nồng độ các chất",
+          "Tốc độ phản ứng thuận và nghịch",
+          "Khối lượng chất tham gia và sản phẩm",
+          "Số mol các chất"
+        ],
+        "ans": 1,
+        "exp": "Cân bằng động khi tốc độ thuận bằng tốc độ nghịch."
+      },
+      {
+        "id": "hoa_c1_q2",
+        "num": 2,
+        "q": "Khi tăng áp suất, cân bằng N₂(g) + 3H₂(g) ⇌ 2NH₃(g) chuyển dịch theo chiều nào?",
+        "options": [
+          "Chiều nghịch",
+          "Không chuyển dịch",
+          "Chiều thuận",
+          "Phân hủy NH₃ hoàn toàn"
+        ],
+        "ans": 2,
+        "exp": "Tăng áp suất ưu tiên phía có số mol khí ít hơn: 2 mol thay vì 4 mol."
+      },
+      {
+        "id": "hoa_c1_q3",
+        "num": 3,
+        "q": "Với phản ứng tỏa nhiệt, khi tăng nhiệt độ thì cân bằng chuyển dịch theo chiều nào?",
+        "options": [
+          "Chiều thuận",
+          "Chiều nghịch",
+          "Không đổi",
+          "Tạo thêm chất xúc tác"
+        ],
+        "ans": 1,
+        "exp": "Tăng nhiệt độ ưu tiên chiều thu nhiệt, tức chiều nghịch."
+      },
+      {
+        "id": "hoa_c1_q4",
+        "num": 4,
+        "q": "Chất nào là base theo Brønsted–Lowry trong phản ứng NH₃ + H₂O ⇌ NH₄⁺ + OH⁻ (chiều thuận)?",
+        "options": [
+          "NH₃",
+          "H₂O",
+          "NH₄⁺",
+          "OH⁻"
+        ],
+        "ans": 0,
+        "exp": "NH₃ nhận proton H⁺ nên là base."
+      },
+      {
+        "id": "hoa_c1_q5",
+        "num": 5,
+        "q": "Trong phản ứng CH₃COOH + H₂O ⇌ CH₃COO⁻ + H₃O⁺, acid ở chiều thuận là chất nào?",
+        "options": [
+          "H₂O",
+          "CH₃COO⁻",
+          "CH₃COOH",
+          "H₃O⁺"
+        ],
+        "ans": 2,
+        "exp": "CH₃COOH cho proton H⁺ cho nước."
+      },
+      {
+        "id": "hoa_c1_q6",
+        "num": 6,
+        "q": "Dung dịch NaCl dẫn điện vì nguyên nhân nào?",
+        "options": [
+          "NaCl có vị mặn",
+          "NaCl phân li thành ion trong nước",
+          "Phân tử NaCl chuyển động tự do",
+          "Có electron tự do trong dung dịch"
+        ],
+        "ans": 1,
+        "exp": "Các ion Na⁺ và Cl⁻ chuyển động có hướng giúp dung dịch dẫn điện."
+      },
+      {
+        "id": "hoa_c1_q7",
+        "num": 7,
+        "q": "Dãy nào gồm toàn chất điện li mạnh?",
+        "options": [
+          "HCl, H₃PO₄, NaOH",
+          "H₂SO₄, MgCl₂, Al₂(SO₄)₃, Ba(OH)₂",
+          "HNO₃, CH₃COOH, KOH",
+          "H₂S, HF, NaCl"
+        ],
+        "ans": 1,
+        "exp": "Acid mạnh, base mạnh và phần lớn muối tan là chất điện li mạnh."
+      },
+      {
+        "id": "hoa_c1_q8",
+        "num": 8,
+        "q": "Biểu thức Kc của phản ứng aA + bB ⇌ cC + dD là gì?",
+        "options": [
+          "[A]ᵃ[B]ᵇ/[C]ᶜ[D]ᵈ",
+          "[C]ᶜ[D]ᵈ/[A]ᵃ[B]ᵇ",
+          "[C]+[D]/[A]+[B]",
+          "[A][B][C][D]"
+        ],
+        "ans": 1,
+        "exp": "Kc bằng tích nồng độ sản phẩm lũy thừa hệ số chia cho tích nồng độ chất đầu lũy thừa hệ số."
+      },
+      {
+        "id": "hoa_c1_q9",
+        "num": 9,
+        "q": "Chất xúc tác có tác dụng gì đối với cân bằng hóa học?",
+        "options": [
+          "Làm cân bằng chuyển dịch thuận",
+          "Làm tăng hằng số cân bằng",
+          "Làm cân bằng chuyển dịch nghịch",
+          "Không làm chuyển dịch cân bằng, chỉ giúp đạt cân bằng nhanh hơn"
+        ],
+        "ans": 3,
+        "exp": "Chất xúc tác làm tăng tốc độ cả hai chiều như nhau."
+      },
+      {
+        "id": "hoa_c1_q10",
+        "num": 10,
+        "q": "Ở trạng thái cân bằng, nồng độ các chất trong hệ kín như thế nào?",
+        "options": [
+          "Luôn bằng nhau",
+          "Không thay đổi theo thời gian",
+          "Đều bằng 0",
+          "Liên tục tăng"
+        ],
+        "ans": 1,
+        "exp": "Cân bằng động có nồng độ các chất không đổi theo thời gian."
+      },
+      {
+        "id": "hoa_c1_q11",
+        "num": 11,
+        "q": "Dung dịch acid có pH bằng bao nhiêu ở 25°C?",
+        "options": [
+          "Lớn hơn 7",
+          "Bằng 7",
+          "Nhỏ hơn 7",
+          "Luôn bằng 0"
+        ],
+        "ans": 2,
+        "exp": "Môi trường acid có pH < 7."
+      },
+      {
+        "id": "hoa_c1_q12",
+        "num": 12,
+        "q": "Dung dịch base có pH bằng bao nhiêu ở 25°C?",
+        "options": [
+          "Nhỏ hơn 7",
+          "Lớn hơn 7",
+          "Bằng 7",
+          "Không xác định"
+        ],
+        "ans": 1,
+        "exp": "Môi trường base có pH > 7."
+      },
+      {
+        "id": "hoa_c1_q13",
+        "num": 13,
+        "q": "Chất nào sau đây là chất điện li yếu?",
+        "options": [
+          "HCl",
+          "NaOH",
+          "CH₃COOH",
+          "KNO₃"
+        ],
+        "ans": 2,
+        "exp": "CH₃COOH là acid yếu, chỉ phân li một phần trong nước."
+      },
+      {
+        "id": "hoa_c1_q14",
+        "num": 14,
+        "q": "Khi thêm sản phẩm vào hệ cân bằng, cân bằng thường chuyển dịch theo chiều nào?",
+        "options": [
+          "Chiều thuận",
+          "Chiều nghịch",
+          "Không đổi",
+          "Ngừng phản ứng"
+        ],
+        "ans": 1,
+        "exp": "Hệ chuyển dịch theo chiều tiêu thụ bớt sản phẩm vừa thêm."
+      },
+      {
+        "id": "hoa_c1_q15",
+        "num": 15,
+        "q": "Trong phản ứng thuận nghịch, dấu ⇌ biểu thị điều gì?",
+        "options": [
+          "Phản ứng chỉ xảy ra một chiều",
+          "Phản ứng xảy ra theo hai chiều ngược nhau",
+          "Phản ứng không cần điều kiện",
+          "Phản ứng luôn hoàn toàn"
+        ],
+        "ans": 1,
+        "exp": "Kí hiệu biểu thị phản ứng thuận nghịch."
+      }
+    ],
+    "tf": [],
+    "short": []
+  },
+  {
+    "id": "hoa_chuong2",
+    "shortTitle": "Chương 2",
+    "title": "Chương 2: Nitrogen và sulfur",
+    "subtitle": "Ôn tập Hóa học 11 theo đề cương cuối học kì I. Có 15 câu trắc nghiệm 4 phương án.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "hoa_c2_q1",
+        "num": 1,
+        "q": "Trong phân tử N₂ có loại liên kết nào?",
+        "options": [
+          "Một liên kết đơn",
+          "Một liên kết đôi",
+          "Một liên kết ba",
+          "Hai liên kết ba"
+        ],
+        "ans": 2,
+        "exp": "Hai nguyên tử nitrogen liên kết với nhau bằng liên kết ba."
+      },
+      {
+        "id": "hoa_c2_q2",
+        "num": 2,
+        "q": "Số liên kết σ và π trong phân tử N₂ lần lượt là:",
+        "options": [
+          "2 và 1",
+          "1 và 2",
+          "3 và 0",
+          "0 và 3"
+        ],
+        "ans": 1,
+        "exp": "Liên kết ba gồm 1 liên kết σ và 2 liên kết π."
+      },
+      {
+        "id": "hoa_c2_q3",
+        "num": 3,
+        "q": "Số oxi hóa thấp nhất và cao nhất thường gặp của nitrogen trong hợp chất là:",
+        "options": [
+          "0 và +5",
+          "−3 và +5",
+          "−2 và +4",
+          "+1 và +3"
+        ],
+        "ans": 1,
+        "exp": "Nitrogen có số oxi hóa từ −3 đến +5."
+      },
+      {
+        "id": "hoa_c2_q4",
+        "num": 4,
+        "q": "Nitrogen chiếm khoảng bao nhiêu phần trăm thể tích không khí?",
+        "options": [
+          "21%",
+          "50%",
+          "78%",
+          "1%"
+        ],
+        "ans": 2,
+        "exp": "Nitrogen chiếm khoảng 78% thể tích không khí khô."
+      },
+      {
+        "id": "hoa_c2_q5",
+        "num": 5,
+        "q": "Trong phản ứng N₂ + 3H₂ ⇌ 2NH₃, N₂ đóng vai trò gì?",
+        "options": [
+          "Chất khử",
+          "Chất oxi hóa",
+          "Acid",
+          "Base"
+        ],
+        "ans": 1,
+        "exp": "Nitrogen giảm số oxi hóa từ 0 xuống −3 nên bị khử, là chất oxi hóa."
+      },
+      {
+        "id": "hoa_c2_q6",
+        "num": 6,
+        "q": "Phân tử NH₃ có dạng hình học nào?",
+        "options": [
+          "Đường thẳng",
+          "Tam giác phẳng",
+          "Chóp tam giác",
+          "Tứ diện đều"
+        ],
+        "ans": 2,
+        "exp": "NH₃ có ba liên kết N–H và một cặp electron tự do, dạng chóp tam giác."
+      },
+      {
+        "id": "hoa_c2_q7",
+        "num": 7,
+        "q": "Khí NH₃ làm quỳ tím ẩm chuyển sang màu gì?",
+        "options": [
+          "Đỏ",
+          "Xanh",
+          "Vàng",
+          "Không đổi"
+        ],
+        "ans": 1,
+        "exp": "NH₃ tan trong nước tạo môi trường base yếu."
+      },
+      {
+        "id": "hoa_c2_q8",
+        "num": 8,
+        "q": "Trong phương pháp Ostwald, NH₃ bị oxi hóa xúc tác tạo sản phẩm chính đầu tiên là:",
+        "options": [
+          "NO",
+          "N₂",
+          "N₂O",
+          "NO₂"
+        ],
+        "ans": 0,
+        "exp": "NH₃ bị oxi hóa thành NO, sau đó NO tiếp tục bị oxi hóa thành NO₂."
+      },
+      {
+        "id": "hoa_c2_q9",
+        "num": 9,
+        "q": "Mưa acid chủ yếu liên quan đến các khí nào?",
+        "options": [
+          "SO₂ và NOₓ",
+          "O₂ và N₂",
+          "CH₄ và H₂",
+          "CO và H₂"
+        ],
+        "ans": 0,
+        "exp": "SO₂ và các oxide nitrogen có thể tạo acid khi hòa tan và chuyển hóa trong khí quyển."
+      },
+      {
+        "id": "hoa_c2_q10",
+        "num": 10,
+        "q": "Khí màu nâu đỏ thường tạo ra khi Cu phản ứng với HNO₃ đặc, nóng là:",
+        "options": [
+          "NO",
+          "NO₂",
+          "N₂O",
+          "NH₃"
+        ],
+        "ans": 1,
+        "exp": "NO₂ là khí màu nâu đỏ."
+      },
+      {
+        "id": "hoa_c2_q11",
+        "num": 11,
+        "q": "Trong H₂SO₄, sulfur có số oxi hóa là:",
+        "options": [
+          "+2",
+          "+4",
+          "+6",
+          "−2"
+        ],
+        "ans": 2,
+        "exp": "2(+1) + x + 4(−2) = 0, suy ra x = +6."
+      },
+      {
+        "id": "hoa_c2_q12",
+        "num": 12,
+        "q": "Dung dịch H₂SO₄ loãng tác dụng với kim loại đứng trước H tạo khí nào?",
+        "options": [
+          "O₂",
+          "SO₂",
+          "H₂",
+          "N₂"
+        ],
+        "ans": 2,
+        "exp": "Acid loãng tác dụng với nhiều kim loại đứng trước hydrogen tạo muối và H₂."
+      },
+      {
+        "id": "hoa_c2_q13",
+        "num": 13,
+        "q": "Cách pha loãng H₂SO₄ đặc an toàn trong phòng thí nghiệm là:",
+        "options": [
+          "Rót từ từ acid vào nước và khuấy đều",
+          "Rót nước vào acid",
+          "Đổ nhanh acid vào nước",
+          "Trộn hai chất cùng lúc"
+        ],
+        "ans": 0,
+        "exp": "Luôn rót từ từ acid vào nước, khuấy đều; không làm ngược lại."
+      },
+      {
+        "id": "hoa_c2_q14",
+        "num": 14,
+        "q": "Sulfur dioxide tan trong nước tạo dung dịch có tính chất gì?",
+        "options": [
+          "Base mạnh",
+          "Acid yếu",
+          "Trung tính",
+          "Base yếu"
+        ],
+        "ans": 1,
+        "exp": "SO₂ tan trong nước tạo sulfurous acid H₂SO₃."
+      },
+      {
+        "id": "hoa_c2_q15",
+        "num": 15,
+        "q": "Hiện tượng phú dưỡng trong ao hồ chủ yếu do dư thừa ion nào?",
+        "options": [
+          "Na⁺ và K⁺",
+          "Ca²⁺ và Mg²⁺",
+          "NO₃⁻ và phosphate",
+          "Cl⁻ và sulfate"
+        ],
+        "ans": 2,
+        "exp": "Dư thừa hợp chất nitrogen và phosphorus thúc đẩy tảo phát triển quá mức."
+      }
+    ],
+    "tf": [],
+    "short": []
+  },
+  {
+    "id": "hoa_chuong3",
+    "shortTitle": "Chương 3",
+    "title": "Chương 3: Đại cương hóa học hữu cơ",
+    "subtitle": "Ôn tập Hóa học 11 theo đề cương cuối học kì I. Có 15 câu trắc nghiệm 4 phương án.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "hoa_c3_q1",
+        "num": 1,
+        "q": "Hợp chất hữu cơ là:",
+        "options": [
+          "Mọi hợp chất có carbon",
+          "Hợp chất của carbon, trừ một số hợp chất vô cơ của carbon",
+          "Chỉ các chất có trong cơ thể sống",
+          "Mọi hợp chất có hydrogen"
+        ],
+        "ans": 1,
+        "exp": "Một số hợp chất carbon như CO, CO₂, muối carbonate, cyanide, carbide… được xếp vào hợp chất vô cơ."
+      },
+      {
+        "id": "hoa_c3_q2",
+        "num": 2,
+        "q": "Hydrocarbon là hợp chất hữu cơ chỉ chứa những nguyên tố nào?",
+        "options": [
+          "C và H",
+          "C, H và O",
+          "C, H và N",
+          "C và O"
+        ],
+        "ans": 0,
+        "exp": "Hydrocarbon chỉ gồm carbon và hydrogen."
+      },
+      {
+        "id": "hoa_c3_q3",
+        "num": 3,
+        "q": "Chất nào sau đây là hydrocarbon?",
+        "options": [
+          "CH₃OH",
+          "C₂H₆",
+          "CH₃Cl",
+          "CH₃COOH"
+        ],
+        "ans": 1,
+        "exp": "C₂H₆ chỉ chứa C và H."
+      },
+      {
+        "id": "hoa_c3_q4",
+        "num": 4,
+        "q": "Liên kết hóa học chủ yếu trong hợp chất hữu cơ là:",
+        "options": [
+          "Liên kết ion",
+          "Liên kết kim loại",
+          "Liên kết cộng hóa trị",
+          "Liên kết hydrogen"
+        ],
+        "ans": 2,
+        "exp": "Các nguyên tử trong hợp chất hữu cơ chủ yếu liên kết bằng liên kết cộng hóa trị."
+      },
+      {
+        "id": "hoa_c3_q5",
+        "num": 5,
+        "q": "Nhóm chức của alcohol là:",
+        "options": [
+          "−COOH",
+          "−OH",
+          "−CHO",
+          "−CO−"
+        ],
+        "ans": 1,
+        "exp": "Alcohol có nhóm chức hydroxyl −OH liên kết với carbon no."
+      },
+      {
+        "id": "hoa_c3_q6",
+        "num": 6,
+        "q": "Nhóm chức của carboxylic acid là:",
+        "options": [
+          "−COOH",
+          "−OH",
+          "−NH₂",
+          "−CHO"
+        ],
+        "ans": 0,
+        "exp": "Nhóm carboxyl −COOH đặc trưng cho acid carboxylic."
+      },
+      {
+        "id": "hoa_c3_q7",
+        "num": 7,
+        "q": "Phương pháp chưng cất dựa trên sự khác nhau về:",
+        "options": [
+          "Màu sắc",
+          "Nhiệt độ sôi",
+          "Khối lượng riêng",
+          "Độ cứng"
+        ],
+        "ans": 1,
+        "exp": "Các chất có nhiệt độ sôi khác nhau sẽ bay hơi và ngưng tụ ở điều kiện khác nhau."
+      },
+      {
+        "id": "hoa_c3_q8",
+        "num": 8,
+        "q": "Phương pháp chiết lỏng–lỏng dựa trên sự khác nhau về:",
+        "options": [
+          "Độ tan trong hai dung môi không trộn lẫn",
+          "Nhiệt độ nóng chảy",
+          "Kích thước phân tử",
+          "Khối lượng phân tử"
+        ],
+        "ans": 0,
+        "exp": "Chất phân bố khác nhau giữa hai pha lỏng không trộn lẫn."
+      },
+      {
+        "id": "hoa_c3_q9",
+        "num": 9,
+        "q": "Phương pháp kết tinh thường dùng để:",
+        "options": [
+          "Tách chất khí",
+          "Tinh chế chất rắn dựa vào độ tan thay đổi theo nhiệt độ",
+          "Tách kim loại bằng nam châm",
+          "Đo khối lượng phân tử"
+        ],
+        "ans": 1,
+        "exp": "Kết tinh dựa trên độ tan và sự thay đổi độ tan theo nhiệt độ."
+      },
+      {
+        "id": "hoa_c3_q10",
+        "num": 10,
+        "q": "Trong sắc kí cột, pha tĩnh thường là:",
+        "options": [
+          "Khí trơ",
+          "Chất rắn hấp phụ",
+          "Dung dịch mẫu",
+          "Nước cất"
+        ],
+        "ans": 1,
+        "exp": "Pha tĩnh thường là chất rắn có khả năng hấp phụ; pha động đưa mẫu đi qua."
+      },
+      {
+        "id": "hoa_c3_q11",
+        "num": 11,
+        "q": "Công thức phân tử cho biết:",
+        "options": [
+          "Thứ tự liên kết giữa các nguyên tử",
+          "Tỉ lệ tối giản các nguyên tử",
+          "Thành phần nguyên tố và số nguyên tử mỗi nguyên tố",
+          "Cấu trúc không gian"
+        ],
+        "ans": 2,
+        "exp": "CTPT cho biết loại nguyên tố và số nguyên tử của từng nguyên tố trong phân tử."
+      },
+      {
+        "id": "hoa_c3_q12",
+        "num": 12,
+        "q": "Công thức đơn giản nhất cho biết:",
+        "options": [
+          "Tỉ lệ số nguyên tử tối giản giữa các nguyên tố",
+          "Số nguyên tử chính xác trong phân tử",
+          "Thứ tự liên kết",
+          "Khối lượng riêng"
+        ],
+        "ans": 0,
+        "exp": "CTĐGN thể hiện tỉ lệ nguyên tử tối giản."
+      },
+      {
+        "id": "hoa_c3_q13",
+        "num": 13,
+        "q": "Công thức đơn giản nhất của C₂H₄ là:",
+        "options": [
+          "C₂H₄",
+          "CH₂",
+          "CH",
+          "C₂H₂"
+        ],
+        "ans": 1,
+        "exp": "Chia chỉ số 2 và 4 cho 2 được CH₂."
+      },
+      {
+        "id": "hoa_c3_q14",
+        "num": 14,
+        "q": "Phổ hồng ngoại (IR) thường được dùng để nhận biết:",
+        "options": [
+          "Khối lượng phân tử chính xác",
+          "Nhóm chức trong phân tử",
+          "Số neutron",
+          "Nhiệt độ sôi"
+        ],
+        "ans": 1,
+        "exp": "Các liên kết/nhóm chức hấp thụ bức xạ IR ở vùng số sóng đặc trưng."
+      },
+      {
+        "id": "hoa_c3_q15",
+        "num": 15,
+        "q": "Trong phổ khối lượng, peak ion phân tử [M⁺] thường giúp xác định:",
+        "options": [
+          "Màu sắc hợp chất",
+          "Phân tử khối",
+          "Độ tan",
+          "Nhiệt độ nóng chảy"
+        ],
+        "ans": 1,
+        "exp": "Giá trị m/z của ion phân tử thường được dùng để suy ra phân tử khối."
+      }
+    ],
+    "tf": [],
+    "short": []
+  }
 ];
-let chapter=0,index=0,answers={},checked={},dark=localStorage.getItem('chem-dark')==='1';
-const $=id=>document.getElementById(id);
-function setTheme(){document.documentElement.dataset.theme=dark?'dark':'light';$('themeBtn').textContent=dark?'☀️ Light mode':'🌙 Dark mode';localStorage.setItem('chem-dark',dark?'1':'0')}
-function key(){return chapter+'-'+index}
-function renderTabs(){$('tabs').innerHTML=chapters.map((c,i)=>`<button class="tab ${i===chapter?'active':''}" onclick="switchChapter(${i})">${c.title}</button>`).join('')}
-function render(){const qs=chapters[chapter].questions,q=qs[index],ans=answers[key()],isChecked=checked[key()];$('chapterLabel').textContent=chapters[chapter].title;$('countLabel').textContent=`Câu ${index+1}/${qs.length}`;$('bar').style.width=((index+1)/qs.length*100)+'%';$('questionArea').innerHTML=`<div class="pill">TRẮC NGHIỆM · 1 ĐIỂM</div><div class="qtitle">${index+1}. ${q[0]}</div><div class="options">${q[1].map((o,i)=>`<button class="opt ${ans===i?'selected':''} ${isChecked&&i===q[2]?'correct':''} ${isChecked&&ans===i&&ans!==q[2]?'wrong':''}" onclick="choose(${i})" ${isChecked?'disabled':''}><span class="letter">${'ABCD'[i]}.</span><span>${o}</span></button>`).join('')}</div>${isChecked?`<div class="explain"><b>${ans===q[2]?'✓ Chính xác!':'✕ Chưa chính xác.'}</b> ${q[3]}</div>`:''}`;$('prev').disabled=index===0;$('next').textContent=index===qs.length-1?'Câu đầu chương ↻':'Câu tiếp →';$('check').disabled=isChecked||ans===undefined;$('answered').textContent=Object.keys(answers).filter(k=>k.startsWith(chapter+'-')).length;$('right').textContent=qs.filter((q,i)=>checked[chapter+'-'+i]&&answers[chapter+'-'+i]===q[2]).length;$('score').textContent=Math.round(100*qs.filter((q,i)=>checked[chapter+'-'+i]&&answers[chapter+'-'+i]===q[2]).length/qs.length)+'%';$('jump').innerHTML=qs.map((q,i)=>`<button class="${answers[chapter+'-'+i]!==undefined?'done':''} ${i===index?'current':''}" onclick="go(${i})">${i+1}</button>`).join('');$('resultPanel').classList.add('hidden')}
-function choose(i){if(checked[key()])return;answers[key()]=i;render()}
-function check(){if(answers[key()]===undefined)return;checked[key()]=true;render()}
-function go(i){index=i;render()}
-function switchChapter(i){chapter=i;index=0;renderTabs();render()}
-function finish(){let qs=chapters[chapter].questions,done=qs.filter((q,i)=>checked[chapter+'-'+i]).length,right=qs.filter((q,i)=>checked[chapter+'-'+i]&&answers[chapter+'-'+i]===q[2]).length;$('resultPanel').classList.remove('hidden');$('resultScore').textContent=`${right}/${qs.length} câu đúng · ${Math.round(right/qs.length*10*10)/10}/10`;$('resultText').textContent=`Bạn đã kiểm tra ${done}/${qs.length} câu. ${done<qs.length?'Các câu chưa kiểm tra vẫn được tính là chưa hoàn thành.':'Hoàn thành chương này rồi!'} Hãy xem lại những câu sai bên dưới.`;$('review').innerHTML=qs.map((q,i)=>`<div class="review-item"><b>Câu ${i+1}.</b> ${q[0]}<div class="small">Đáp án: ${'ABCD'[q[2]]}. ${q[1][q[2]]} ${checked[chapter+'-'+i]&&answers[chapter+'-'+i]===q[2]?'✓':'·'}</div></div>`).join('');$('resultPanel').scrollIntoView({behavior:'smooth'})}
-function reset(){if(!confirm('Làm lại toàn bộ câu hỏi của chương này?'))return;chapters[chapter].questions.forEach((q,i)=>{delete answers[chapter+'-'+i];delete checked[chapter+'-'+i]});index=0;render()}
-$('themeBtn').onclick=()=>{dark=!dark;setTheme()};$('prev').onclick=()=>go(Math.max(0,index-1));$('next').onclick=()=>go(index===chapters[chapter].questions.length-1?0:index+1);$('check').onclick=check;$('finish').onclick=finish;$('reset').onclick=reset;
-setTheme();renderTabs();render();
-</script></body></html>
+
+    const STORAGE_KEY = 'hoa11_hk1_quiz_state_v1';
+
+    let state = {
+      currentLessonId: 'bai1',
+      answers: {},       // { questionId: value }
+      submitted: {},     // { lessonId: boolean }
+      showAllAns: {},    // { lessonId: boolean }
+      revealedQ: {},     // { questionId: boolean }
+      theoryOpen: {},    // { cardId: boolean }
+      theoryDone: {}     // { cardId: boolean }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (err) {
+        console.warn('Không thể đọc dữ liệu lưu cục bộ:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Không thể lưu dữ liệu cục bộ:', err);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * HỖ TRỢ CHUẨN HÓA ĐÁP ÁN TRẢ LỜI NGẮN & TÍNH ĐIỂM
+     * =========================================================================
+     */
+    function normalizeNumberInput(str) {
+      if (str === undefined || str === null) return '';
+      return String(str)
+        .trim()
+        .replace(/\s+/g, '')
+        .replace(/−/g, '-')
+        .replace(/,/g, '.');
+    }
+
+    function isShortAnswerCorrect(userVal, correctVal) {
+      const u = normalizeNumberInput(userVal);
+      const c = normalizeNumberInput(correctVal);
+      if (!u) return false;
+      const uNum = Number(u);
+      const cNum = Number(c);
+      if (!Number.isNaN(uNum) && !Number.isNaN(cNum)) {
+        return Math.abs(uNum - cNum) < 1e-6;
+      }
+      return u.toLowerCase() === c.toLowerCase();
+    }
+
+    function calculateLessonScore(lesson) {
+      if (lesson.type !== 'quiz') return null;
+      let earned = 0;
+      let maxPts = 0;
+      let mcqCorrect = 0;
+      let tfItemCorrect = 0;
+      let tfItemTotal = 0;
+      let shortCorrect = 0;
+      let answeredCount = 0;
+      let totalItems = 0;
+
+      // Phần I: Trắc nghiệm 4 phương án (0,25 điểm/câu)
+      lesson.mcq.forEach((item) => {
+        maxPts += 0.25;
+        totalItems += 1;
+        const userAns = state.answers[item.id];
+        if (userAns !== undefined && userAns !== null) {
+          answeredCount += 1;
+          if (userAns === item.ans) {
+            earned += 0.25;
+            mcqCorrect += 1;
+          }
+        }
+      });
+
+      // Phần II: Trắc nghiệm Đúng/Sai (0,25 điểm/ý đúng)
+      lesson.tf.forEach((q) => {
+        q.items.forEach((sub) => {
+          maxPts += 0.25;
+          tfItemTotal += 1;
+          totalItems += 1;
+          const key = `${q.id}_${sub.key}`;
+          const userAns = state.answers[key];
+          if (userAns !== undefined && userAns !== null) {
+            answeredCount += 1;
+            if (userAns === sub.ans) {
+              earned += 0.25;
+              tfItemCorrect += 1;
+            }
+          }
+        });
+      });
+
+      // Phần III: Trắc nghiệm trả lời ngắn (0,5 điểm/câu)
+      lesson.short.forEach((item) => {
+        maxPts += 0.5;
+        totalItems += 1;
+        const userAns = state.answers[item.id];
+        if (userAns !== undefined && String(userAns).trim() !== '') {
+          answeredCount += 1;
+          if (isShortAnswerCorrect(userAns, item.ans)) {
+            earned += 0.5;
+            shortCorrect += 1;
+          }
+        }
+      });
+
+      const scale10 = maxPts > 0 ? (earned / maxPts) * 10 : 0;
+
+      return {
+        earned,
+        maxPts,
+        scale10,
+        mcqCorrect,
+        mcqTotal: lesson.mcq.length,
+        tfItemCorrect,
+        tfItemTotal,
+        shortCorrect,
+        shortTotal: lesson.short.length,
+        answeredCount,
+        totalItems
+      };
+    }
+
+    /**
+     * =========================================================================
+     * GIAO DIỆN THÔNG BÁO (TOAST & MODAL)
+     * =========================================================================
+     */
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2400);
+    }
+
+    let modalCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      modalCallback = onConfirm;
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+      modalCallback = null;
+    }
+
+    document.getElementById('modalCancelBtn').addEventListener('click', closeConfirmModal);
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') closeConfirmModal();
+    });
+    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+      const cb = modalCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    });
+
+    /**
+     * =========================================================================
+     * HIỂN THỊ GIAO DIỆN CHÍNH
+     * =========================================================================
+     */
+    function getCurrentLesson() {
+      return LESSONS.find((l) => l.id === state.currentLessonId) || LESSONS[0];
+    }
+
+    function updateOverallProgress() {
+      const quizLessons = LESSONS.filter((l) => l.type === 'quiz');
+      const doneCount = quizLessons.filter((l) => state.submitted[l.id]).length;
+      const pct = Math.round((doneCount / quizLessons.length) * 100);
+      document.getElementById('overallProgressText').textContent = `${doneCount}/${quizLessons.length} bài đã nộp`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('lessonTabs');
+      container.innerHTML = LESSONS.map((lesson) => {
+        const isActive = lesson.id === state.currentLessonId;
+        const isDone = lesson.type === 'quiz'
+          ? Boolean(state.submitted[lesson.id])
+          : lesson.cards.every((c) => state.theoryDone[c.id]);
+
+        const baseCls = isActive
+          ? 'bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-600/20'
+          : 'bg-slate-100 text-slate-700 hover:bg-slate-200';
+
+        return `
+          <button
+            type="button"
+            data-lesson-id="${lesson.id}"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 whitespace-nowrap active:scale-95 ${baseCls}"
+          >
+            <span>${lesson.shortTitle}</span>
+            ${isDone ? `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full ${isActive ? 'bg-white/25 text-white' : 'bg-emerald-100 text-emerald-700'} text-[10px] font-bold">✓</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button[data-lesson-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.currentLessonId = btn.dataset.lessonId;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderLessonBanner(lesson) {
+      const banner = document.getElementById('lessonBanner');
+      if (lesson.type === 'theory') {
+        const doneCards = lesson.cards.filter((c) => state.theoryDone[c.id]).length;
+        banner.innerHTML = `
+          <div class="bg-gradient-to-br from-indigo-600 to-blue-600 text-white rounded-2xl p-4 sm:p-5 shadow-md">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-semibold mb-2">
+                  Tự luận trọng tâm
+                </span>
+                <h2 class="text-lg sm:text-xl font-extrabold leading-snug">${esc(lesson.title)}</h2>
+                <p class="text-xs sm:text-sm text-indigo-100 mt-1">${esc(lesson.subtitle)}</p>
+              </div>
+              <div class="shrink-0 bg-white/15 rounded-xl px-3 py-2 text-center">
+                <div class="text-lg font-extrabold">${doneCards}/${lesson.cards.length}</div>
+                <div class="text-[10px] uppercase tracking-wide text-indigo-100">Đã thuộc</div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const stats = calculateLessonScore(lesson);
+      const isSubmitted = Boolean(state.submitted[lesson.id]);
+      const showAll = Boolean(state.showAllAns[lesson.id]);
+
+      let scoreCardHtml = '';
+      if (isSubmitted) {
+        const scoreStr = stats.scale10.toFixed(2).replace('.', ',');
+        const earnedStr = stats.earned.toFixed(2).replace('.', ',');
+        const maxStr = stats.maxPts.toFixed(2).replace('.', ',');
+        let badgeText = 'Cần ôn thêm';
+        let badgeColor = 'bg-rose-100 text-rose-700';
+        if (stats.scale10 >= 8) {
+          badgeText = 'Xuất sắc!';
+          badgeColor = 'bg-emerald-100 text-emerald-700';
+        } else if (stats.scale10 >= 6.5) {
+          badgeText = 'Khá tốt!';
+          badgeColor = 'bg-amber-100 text-amber-700';
+        }
+
+        scoreCardHtml = `
+          <div class="mt-3 bg-white rounded-2xl p-4 border-2 border-indigo-200 shadow-sm animate-fade">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Kết quả bài làm</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeColor}">${badgeText}</span>
+                </div>
+                <div class="mt-1 flex items-baseline gap-2">
+                  <span class="text-3xl font-extrabold text-indigo-700">${scoreStr}</span>
+                  <span class="text-sm font-semibold text-slate-500">/ 10 điểm</span>
+                  <span class="text-xs text-slate-400">(${earnedStr}/${maxStr}đ gốc)</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-center w-full sm:w-auto">
+                <div class="bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-100">
+                  <div class="text-xs text-slate-500">ABCD</div>
+                  <div class="text-sm font-extrabold text-slate-800">${stats.mcqCorrect}/${stats.mcqTotal}</div>
+                </div>
+                <div class="bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-100">
+                  <div class="text-xs text-slate-500">Đúng/Sai</div>
+                  <div class="text-sm font-extrabold text-slate-800">${stats.tfItemCorrect}/${stats.tfItemTotal} ý</div>
+                </div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-500 mt-3 pt-2.5 border-t border-slate-100">
+              Đáp án và hướng dẫn giải (nếu có trong tài liệu) đã được mở khóa ngay dưới mỗi câu hỏi bên dưới.
+            </p>
+          </div>
+        `;
+      }
+
+      banner.innerHTML = `
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
+              ${lesson.mcq.length} câu ABCD • ${lesson.tf.length} câu Đúng/Sai
+            </span>
+            <span class="text-xs font-semibold ${stats.answeredCount === stats.totalItems ? 'text-emerald-600' : 'text-slate-500'}">
+              Đã làm: ${stats.answeredCount}/${stats.totalItems} mục
+            </span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${esc(lesson.title)}</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">${esc(lesson.subtitle)}</p>
+          ${showAll && !isSubmitted ? `
+            <div class="mt-3 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium flex items-center justify-between gap-2">
+              <span>Đang bật chế độ <strong>Xem đáp án cả bài</strong>. Bạn vẫn có thể làm bài hoặc ẩn đáp án ở thanh dưới.</span>
+            </div>
+          ` : ''}
+        </div>
+        ${scoreCardHtml}
+      `;
+    }
+
+    function renderQuizContent(lesson) {
+      const container = document.getElementById('lessonContent');
+      const isSubmitted = Boolean(state.submitted[lesson.id]);
+      const showAll = Boolean(state.showAllAns[lesson.id]);
+      const letters = ['A', 'B', 'C', 'D'];
+      let html = '';
+
+      // PHẦN I: TRẮC NGHIỆM 4 PHƯƠNG ÁN
+      if (lesson.mcq.length) {
+        html += `
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">PHẦN I</span>
+                Trắc nghiệm 4 phương án
+              </h3>
+              <span class="text-xs text-slate-500 font-medium">0,25 đ/câu</span>
+            </div>
+        `;
+
+        lesson.mcq.forEach((item, idx) => {
+          const userAns = state.answers[item.id];
+          const reveal = isSubmitted || showAll || Boolean(state.revealedQ[item.id]);
+          const optionsHtml = item.options.map((opt, optIdx) => {
+            const isSelected = userAns === optIdx;
+            const isCorrect = optIdx === item.ans;
+            let optCls = 'bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/40';
+            let badgeCls = 'bg-white border-slate-300 text-slate-600';
+            if (reveal) {
+              if (isCorrect) {
+                optCls = 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-1 ring-emerald-500/30';
+                badgeCls = 'bg-emerald-600 border-emerald-600 text-white';
+              } else if (isSelected && !isCorrect) {
+                optCls = 'bg-rose-50 border-rose-400 text-rose-900';
+                badgeCls = 'bg-rose-500 border-rose-500 text-white';
+              }
+            } else if (isSelected) {
+              optCls = 'bg-indigo-50 border-indigo-600 text-indigo-950 ring-1 ring-indigo-600/20';
+              badgeCls = 'bg-indigo-600 border-indigo-600 text-white';
+            }
+            return `
+              <button type="button" data-mcq-id="${item.id}" data-opt-idx="${optIdx}"
+                class="w-full text-left p-3 rounded-xl border transition flex items-start gap-2.5 active:scale-[0.99] ${optCls}">
+                <span class="shrink-0 w-6 h-6 rounded-lg border text-xs font-bold flex items-center justify-center mt-0.5 ${badgeCls}">${letters[optIdx]}</span>
+                <span class="text-sm leading-relaxed flex-1">${esc(opt)}</span>
+              </button>
+            `;
+          }).join('');
+
+          let statusTag = '';
+          if (reveal) {
+            if (userAns === item.ans) {
+              statusTag = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Chính xác</span>`;
+            } else if (userAns !== undefined) {
+              statusTag = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Chưa đúng</span>`;
+            } else {
+              statusTag = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Đáp án: ${letters[item.ans]}</span>`;
+            }
+          }
+
+          html += `
+            <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="text-sm sm:text-[15px] font-medium text-slate-900 leading-relaxed">
+                  <span class="font-extrabold text-indigo-700 mr-1">Câu ${item.num ?? (idx + 1)}:</span>${esc(item.q)}
+                </div>
+                <div class="shrink-0">${statusTag}</div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optionsHtml}</div>
+              ${!(isSubmitted || showAll) ? `
+                <div class="mt-3 flex items-center justify-end">
+                  <button type="button" data-reveal-q="${item.id}"
+                    class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 transition">
+                    ${reveal ? 'Ẩn lời giải câu này' : 'Xem đáp án câu này'}
+                  </button>
+                </div>
+              ` : ''}
+              ${reveal ? `
+                <div class="mt-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm text-slate-700 leading-relaxed animate-fade">
+                  <span class="font-bold text-emerald-800">Đáp án đúng: ${letters[item.ans]}.</span>${item.exp ? ` ${esc(item.exp)}` : ''}
+                </div>
+              ` : ''}
+            </article>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      // PHẦN II: TRẮC NGHIỆM ĐÚNG / SAI
+      if (lesson.tf.length) {
+        html += `
+          <div class="space-y-3.5 pt-2">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-700 text-xs font-bold">PHẦN II</span>
+                Trắc nghiệm Đúng / Sai
+              </h3>
+              <span class="text-xs text-slate-500 font-medium">0,25 đ/ý đúng</span>
+            </div>
+        `;
+
+        lesson.tf.forEach((q, qIdx) => {
+          const reveal = isSubmitted || showAll || Boolean(state.revealedQ[q.id]);
+          const subHtml = q.items.map((sub) => {
+            const ansKey = `${q.id}_${sub.key}`;
+            const userVal = state.answers[ansKey];
+            const getBtnCls = (btnVal) => {
+              const selected = userVal === btnVal;
+              if (reveal) {
+                if (sub.ans === btnVal) return 'bg-emerald-600 text-white border-emerald-600 shadow-xs';
+                if (selected && sub.ans !== btnVal) return 'bg-rose-500 text-white border-rose-500';
+                return 'bg-white text-slate-400 border-slate-200';
+              }
+              if (selected) return btnVal
+                ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                : 'bg-slate-800 text-white border-slate-800 shadow-xs';
+              return 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50';
+            };
+            return `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <p class="text-sm text-slate-800 leading-relaxed flex-1">
+                    <span class="font-extrabold text-sky-700 mr-1">${sub.key})</span>${esc(sub.text)}
+                  </p>
+                  <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                    <button type="button" data-tf-key="${ansKey}" data-tf-val="true"
+                      class="px-3.5 py-2 rounded-xl border text-xs font-bold transition active:scale-95 min-w-[68px] ${getBtnCls(true)}">Đúng</button>
+                    <button type="button" data-tf-key="${ansKey}" data-tf-val="false"
+                      class="px-3.5 py-2 rounded-xl border text-xs font-bold transition active:scale-95 min-w-[68px] ${getBtnCls(false)}">Sai</button>
+                  </div>
+                </div>
+                ${reveal ? `
+                  <div class="mt-2.5 pt-2 border-t border-slate-200 text-xs text-slate-600 leading-relaxed animate-fade">
+                    <span class="font-bold ${sub.ans ? 'text-emerald-700' : 'text-rose-700'}">[${sub.ans ? 'ĐÚNG' : 'SAI'}]</span>
+                    ${esc(sub.exp)}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('');
+
+          html += `
+            <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <div class="text-sm sm:text-[15px] font-medium text-slate-900 leading-relaxed mb-3">
+                <span class="font-extrabold text-sky-700 mr-1">Câu ${q.num ?? (qIdx + 1)}:</span>${esc(q.stem)}
+              </div>
+              <div class="space-y-2.5">${subHtml}</div>
+              ${!(isSubmitted || showAll) ? `
+                <div class="mt-3 flex items-center justify-end">
+                  <button type="button" data-reveal-q="${q.id}"
+                    class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 transition">
+                    ${reveal ? 'Ẩn lời giải câu này' : 'Xem đáp án câu này'}
+                  </button>
+                </div>
+              ` : ''}
+            </article>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      // PHẦN III: TRẢ LỜI NGẮN (được giữ tương thích với bộ máy chấm điểm của file mẫu)
+      if (lesson.short.length) {
+        html += `
+          <div class="space-y-3.5 pt-2">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-violet-100 text-violet-700 text-xs font-bold">PHẦN III</span>
+                Trắc nghiệm Trả lời ngắn
+              </h3>
+              <span class="text-xs text-slate-500 font-medium">0,5 đ/câu</span>
+            </div>
+        `;
+        lesson.short.forEach((item, idx) => {
+          const userVal = state.answers[item.id] ?? '';
+          const reveal = isSubmitted || showAll || Boolean(state.revealedQ[item.id]);
+          const isCorrect = isShortAnswerCorrect(userVal, item.ans);
+          let inputBorder = 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/20 bg-white';
+          if (reveal) inputBorder = isCorrect
+            ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
+            : 'border-rose-300 bg-rose-50 text-rose-900';
+          html += `
+            <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <div class="text-sm sm:text-[15px] font-medium text-slate-900 leading-relaxed mb-3">
+                <span class="font-extrabold text-violet-700 mr-1">Câu ${item.num ?? (idx + 1)}:</span>${esc(item.q)}
+              </div>
+              <div class="flex items-center gap-2 max-w-xs">
+                <input type="text" inputmode="decimal" autocomplete="off" placeholder="Nhập đáp số..."
+                  value="${esc(userVal)}" data-short-id="${item.id}"
+                  class="w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold outline-none focus:ring-4 transition ${inputBorder}" />
+                <span class="shrink-0 px-3 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200">${esc(item.unit)}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1.5">Có thể nhập dấu phẩy (,) hoặc dấu chấm (.) cho số thập phân.</p>
+              ${reveal ? `<div class="mt-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm text-slate-700 leading-relaxed">Đáp số đúng: ${esc(item.ans)} ${esc(item.unit)}. ${esc(item.exp)}</div>` : ''}
+            </article>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+      attachQuizListeners(lesson);
+    }
+
+
+    function renderTheoryContent(lesson) {
+      const container = document.getElementById('lessonContent');
+      container.innerHTML = lesson.cards.map((card) => {
+        const isOpen = Boolean(state.theoryOpen[card.id]);
+        const isDone = Boolean(state.theoryDone[card.id]);
+        return `
+          <article class="bg-white rounded-2xl border ${isDone ? 'border-emerald-300' : 'border-slate-200'} shadow-xs overflow-hidden">
+            <button
+              type="button"
+              data-theory-toggle="${card.id}"
+              class="w-full text-left p-4 flex items-start justify-between gap-3 hover:bg-slate-50 transition"
+            >
+              <div class="text-sm sm:text-[15px] font-bold text-slate-900 leading-relaxed flex-1">
+                ${card.q}
+              </div>
+              <span class="shrink-0 w-7 h-7 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-sm font-bold transition-transform ${isOpen ? 'rotate-180' : ''}">
+                ▾
+              </span>
+            </button>
+
+            ${isOpen ? `
+              <div class="px-4 pb-4 pt-2 border-t border-slate-100 bg-slate-50/60 animate-fade">
+                <div class="text-xs font-bold uppercase tracking-wide text-indigo-600 mb-2">Hướng dẫn trả lời</div>
+                ${card.a}
+                <div class="mt-4 pt-3 border-t border-slate-200/80 flex justify-end">
+                  <button
+                    type="button"
+                    data-theory-done="${card.id}"
+                    class="px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95 ${isDone ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700 hover:bg-emerald-50 hover:border-emerald-400'}"
+                  >
+                    ${isDone ? '✓ Đã thuộc câu này' : 'Đánh dấu đã thuộc'}
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <div class="px-4 pb-3 flex items-center justify-between">
+                <span class="text-xs text-slate-400">Chạm vào câu hỏi để xem đáp án gợi ý</span>
+                ${isDone ? `<span class="text-[11px] font-bold text-emerald-600">✓ Đã thuộc</span>` : ''}
+              </div>
+            `}
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-theory-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.theoryToggle;
+          state.theoryOpen[id] = !state.theoryOpen[id];
+          saveState();
+          renderTheoryContent(lesson);
+        });
+      });
+
+      container.querySelectorAll('[data-theory-done]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.theoryDone;
+          state.theoryDone[id] = !state.theoryDone[id];
+          saveState();
+          renderTabs();
+          renderLessonBanner(lesson);
+          renderTheoryContent(lesson);
+        });
+      });
+    }
+
+    function attachQuizListeners(lesson) {
+      const container = document.getElementById('lessonContent');
+
+      // Chọn đáp án Trắc nghiệm 4 phương án
+      container.querySelectorAll('button[data-mcq-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const qId = btn.dataset.mcqId;
+          const optIdx = Number(btn.dataset.optIdx);
+          state.answers[qId] = optIdx;
+          saveState();
+          renderLessonBanner(lesson);
+          renderQuizContent(lesson);
+        });
+      });
+
+      // Chọn Đúng / Sai
+      container.querySelectorAll('button[data-tf-key]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.tfKey;
+          const val = btn.dataset.tfVal === 'true';
+          state.answers[key] = val;
+          saveState();
+          renderLessonBanner(lesson);
+          renderQuizContent(lesson);
+        });
+      });
+
+      // Nhập Trả lời ngắn (không render lại toàn bộ khi đang gõ để tránh mất focus trên mobile)
+      container.querySelectorAll('input[data-short-id]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const id = inp.dataset.shortId;
+          state.answers[id] = inp.value;
+          saveState();
+          renderLessonBanner(lesson);
+        });
+      });
+
+      // Nút Xem/Ẩn đáp án cho từng câu riêng lẻ
+      container.querySelectorAll('button[data-reveal-q]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.revealQ;
+          state.revealedQ[id] = !state.revealedQ[id];
+          saveState();
+          renderQuizContent(lesson);
+        });
+      });
+    }
+
+    function renderLessonNavFooter(lesson) {
+      const idx = LESSONS.findIndex((l) => l.id === lesson.id);
+      const prev = idx > 0 ? LESSONS[idx - 1] : null;
+      const next = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
+      const footer = document.getElementById('lessonNavFooter');
+
+      footer.innerHTML = `
+        <div>
+          ${prev ? `
+            <button type="button" data-jump="${prev.id}" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-100 active:scale-95 transition">
+              ← ${prev.shortTitle}
+            </button>
+          ` : ''}
+        </div>
+        <div>
+          ${next ? `
+            <button type="button" data-jump="${next.id}" class="px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs sm:text-sm font-bold hover:bg-indigo-100 active:scale-95 transition">
+              Tiếp: ${next.shortTitle} →
+            </button>
+          ` : ''}
+        </div>
+      `;
+
+      footer.querySelectorAll('button[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.currentLessonId = btn.dataset.jump;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderBottomActionBar(lesson) {
+      const bar = document.getElementById('actionBarInner');
+
+      if (lesson.type === 'theory') {
+        const allOpen = lesson.cards.every((c) => state.theoryOpen[c.id]);
+        bar.innerHTML = `
+          <button id="toggleAllTheoryBtn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
+            ${allOpen ? 'Thu gọn tất cả câu trả lời' : 'Mở xem tất cả đáp án lý thuyết'}
+          </button>
+        `;
+        document.getElementById('toggleAllTheoryBtn').addEventListener('click', () => {
+          const target = !allOpen;
+          lesson.cards.forEach((c) => {
+            state.theoryOpen[c.id] = target;
+          });
+          saveState();
+          renderTheoryContent(lesson);
+          renderBottomActionBar(lesson);
+        });
+        return;
+      }
+
+      const isSubmitted = Boolean(state.submitted[lesson.id]);
+      const showAll = Boolean(state.showAllAns[lesson.id]);
+
+      bar.innerHTML = `
+        <button
+          id="resetLessonBtn"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold active:scale-95 transition shrink-0"
+          title="Xóa bài làm để làm lại"
+        >
+          Làm lại
+        </button>
+
+        <button
+          id="toggleShowAllBtn"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold active:scale-95 transition shrink-0 ${showAll ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-white border-indigo-200 text-indigo-700 hover:bg-indigo-50'}"
+        >
+          ${showAll ? 'Ẩn đáp án' : 'Xem đáp án'}
+        </button>
+
+        <button
+          id="submitLessonBtn"
+          type="button"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm active:scale-[0.98] transition"
+        >
+          ${isSubmitted ? 'Chấm lại điểm' : 'Nộp bài & Chấm điểm'}
+        </button>
+      `;
+
+      // Nút Nộp bài & Chấm điểm
+      document.getElementById('submitLessonBtn').addEventListener('click', () => {
+        const stats = calculateLessonScore(lesson);
+        const doSubmit = () => {
+          state.submitted[lesson.id] = true;
+          state.showAllAns[lesson.id] = true;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast(`Đã chấm xong ${lesson.shortTitle}: ${stats.scale10.toFixed(2).replace('.', ',')} / 10 điểm!`);
+        };
+
+        if (!isSubmitted && stats.answeredCount < stats.totalItems) {
+          openConfirmModal(
+            'Bạn chưa làm hết các câu hỏi',
+            `Bạn mới hoàn thành ${stats.answeredCount}/${stats.totalItems} mục của ${lesson.shortTitle}. Bạn vẫn muốn nộp bài để chấm điểm và xem đáp án ngay chứ?`,
+            doSubmit
+          );
+        } else {
+          doSubmit();
+        }
+      });
+
+      // Nút Xem / Ẩn đáp án toàn bài
+      document.getElementById('toggleShowAllBtn').addEventListener('click', () => {
+        if (isSubmitted && showAll) {
+          state.submitted[lesson.id] = false;
+          state.showAllAns[lesson.id] = false;
+        } else {
+          state.showAllAns[lesson.id] = !showAll;
+        }
+        saveState();
+        renderApp();
+        showToast(state.showAllAns[lesson.id] ? 'Đã mở đáp án & lời giải toàn bài.' : 'Đã ẩn đáp án bài này.');
+      });
+
+      // Nút Làm lại bài hiện tại
+      document.getElementById('resetLessonBtn').addEventListener('click', () => {
+        openConfirmModal(
+          `Làm lại ${lesson.shortTitle}?`,
+          'Toàn bộ lựa chọn và kết quả của bài này sẽ được xóa để bạn luyện tập lại từ đầu.',
+          () => {
+            lesson.mcq.forEach((item) => {
+              delete state.answers[item.id];
+              delete state.revealedQ[item.id];
+            });
+            lesson.tf.forEach((q) => {
+              delete state.revealedQ[q.id];
+              q.items.forEach((sub) => {
+                delete state.answers[`${q.id}_${sub.key}`];
+              });
+            });
+            lesson.short.forEach((item) => {
+              delete state.answers[item.id];
+              delete state.revealedQ[item.id];
+            });
+            state.submitted[lesson.id] = false;
+            state.showAllAns[lesson.id] = false;
+            saveState();
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Đã làm mới ${lesson.shortTitle}.`);
+          }
+        );
+      });
+    }
+
+    function renderApp() {
+      const lesson = getCurrentLesson();
+      updateOverallProgress();
+      renderTabs();
+      renderLessonBanner(lesson);
+      if (lesson.type === 'theory') {
+        renderTheoryContent(lesson);
+      } else {
+        renderQuizContent(lesson);
+      }
+      renderLessonNavFooter(lesson);
+      renderBottomActionBar(lesson);
+    }
+
+    // Khởi tạo ứng dụng khi tải xong trang
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderApp();
+    });
+  </script>
+
+  <script>
+    (() => {
+      const storageKey='hoa11_dark_mode_preference';
+      const root=document.documentElement;
+      if(localStorage.getItem(storageKey)==='dark') root.classList.add('dark');
+      function initTheme(){
+        const btn=document.getElementById('themeToggle');
+        if(!btn) return;
+        const paint=()=>{
+          const dark=root.classList.contains('dark');
+          btn.textContent=dark?'☀️':'🌙';
+          btn.title=dark?'Chuyển sang giao diện sáng':'Bật chế độ tối';
+          btn.setAttribute('aria-label',btn.title);
+        };
+        paint();
+        btn.addEventListener('click',()=>{
+          root.classList.toggle('dark');
+          localStorage.setItem(storageKey,root.classList.contains('dark')?'dark':'light');
+          paint();
+        });
+      }
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initTheme);
+      else initTheme();
+    })();
+  </script>
+
+</body>
+</html>
