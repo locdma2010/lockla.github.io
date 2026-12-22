@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hóa học 11 – Trò chơi ôn tập HKI</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--text:#172033;--muted:#64748b;--line:#dce4ef;--accent:#4f46e5;--soft:#eef2ff;--good:#15803d;--bad:#dc2626;--shadow:0 12px 35px #24324b12}
+[data-theme=dark]{--bg:#101522;--panel:#192233;--text:#edf2ff;--muted:#a5b2c7;--line:#303d52;--accent:#a5b4fc;--soft:#27314a;--good:#4ade80;--bad:#fb7185;--shadow:0 12px 35px #0005}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;transition:.2s}
+header{padding:26px 18px 20px;background:linear-gradient(135deg,#312e81,#4f46e5 55%,#0e7490);color:white}
+.wrap{max-width:1050px;margin:auto;padding:0 16px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center}.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;font-weight:700}h1{margin:5px 0;font-size:clamp(24px,4vw,36px);line-height:1.2}.sub{opacity:.86;margin:7px 0 0}.theme{border:1px solid #ffffff66;background:#ffffff18;color:white;border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700}
+main{padding:22px 0 50px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:650}.tab.active,.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.grid{display:grid;grid-template-columns: minmax(0,1fr) 270px;gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:14px}.progress{height:8px;background:var(--soft);border-radius:10px;overflow:hidden;margin:12px 0 22px}.bar{height:100%;background:var(--accent);width:0;transition:.2s}.qtitle{font-size:19px;font-weight:750;margin:12px 0 18px}.options{display:grid;gap:10px}.opt{display:flex;gap:11px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:13px 14px;border-radius:13px;cursor:pointer}.opt:hover{border-color:var(--accent);background:var(--soft)}.opt.selected{border:2px solid var(--accent);background:var(--soft);padding:12px 13px}.opt.correct{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))}.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}.letter{font-weight:800;color:var(--accent);min-width:22px}.explain{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--muted)}.actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:18px}.side h3{margin:0 0 10px}.side p{color:var(--muted);font-size:14px}.stat{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.jump{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:14px}.jump button{padding:8px 0;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}.jump button.done{background:var(--soft);border-color:var(--accent)}.jump button.current{outline:2px solid var(--accent)}.result{font-size:26px;font-weight:850}.hidden{display:none!important}.small{font-size:13px;color:var(--muted)}.review-item{border-bottom:1px solid var(--line);padding:12px 0}.review-item:last-child{border:0}.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:var(--soft);font-size:12px;color:var(--muted)}@media(max-width:780px){.grid{grid-template-columns:1fr}.side{order:-1}.card{padding:16px}.top{align-items:flex-start}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="top"><div><div class="eyebrow">Bộ đề cương cuối học kì I · Hóa học 11</div><h1>Trò chơi ôn tập Hóa học</h1><p class="sub">Chọn chương, luyện trắc nghiệm và xem lại đáp án ngay sau mỗi câu.</p></div><button class="theme" id="themeBtn">🌙 Dark mode</button></div></div></header>
+<main class="wrap">
+<nav class="tabs" id="tabs"></nav>
+<div class="grid"><section class="card" id="quiz">
+<div class="meta"><span id="chapterLabel"></span><span id="countLabel"></span></div><div class="progress"><div class="bar" id="bar"></div></div>
+<div id="questionArea"></div>
+<div class="actions"><button class="btn" id="prev">← Câu trước</button><div><button class="btn" id="check">Kiểm tra</button> <button class="btn primary" id="next">Câu tiếp →</button></div></div>
+</section>
+<aside class="card side"><h3>📚 Tiến độ học tập</h3><div class="stat"><span>Đã trả lời</span><b id="answered">0</b></div><div class="stat"><span>Đúng</span><b id="right">0</b></div><div class="stat"><span>Điểm tạm tính</span><b id="score">0%</b></div><p>Chọn đáp án rồi nhấn “Kiểm tra” để xem kết quả và giải thích.</p><button class="btn primary" style="width:100%" id="finish">Nộp bài chương này</button><button class="btn" style="width:100%;margin-top:8px" id="reset">Làm lại chương</button><div class="jump" id="jump"></div></aside></div>
+<section class="card hidden" id="resultPanel" style="margin-top:16px"><h2>Kết quả ôn tập</h2><div class="result" id="resultScore"></div><p id="resultText"></p><div id="review"></div></section>
+</main>
+<script>
+const chapters=[
+{title:"Chương 1: Cân bằng hóa học",questions:[
+["Ở trạng thái cân bằng hóa học, đại lượng nào sau đây bằng nhau?",["Nồng độ các chất","Tốc độ phản ứng thuận và nghịch","Khối lượng chất tham gia và sản phẩm","Số mol các chất"],1,"Cân bằng động khi tốc độ thuận bằng tốc độ nghịch."],
+["Khi tăng áp suất, cân bằng N₂(g) + 3H₂(g) ⇌ 2NH₃(g) chuyển dịch theo chiều nào?",["Chiều nghịch","Không chuyển dịch","Chiều thuận","Phân hủy NH₃ hoàn toàn"],2,"Tăng áp suất ưu tiên phía có số mol khí ít hơn: 2 mol thay vì 4 mol."],
+["Với phản ứng tỏa nhiệt, khi tăng nhiệt độ thì cân bằng chuyển dịch theo chiều nào?",["Chiều thuận","Chiều nghịch","Không đổi","Tạo thêm chất xúc tác"],1,"Tăng nhiệt độ ưu tiên chiều thu nhiệt, tức chiều nghịch."],
+["Chất nào là base theo Brønsted–Lowry trong phản ứng NH₃ + H₂O ⇌ NH₄⁺ + OH⁻ (chiều thuận)?",["NH₃","H₂O","NH₄⁺","OH⁻"],0,"NH₃ nhận proton H⁺ nên là base."],
+["Trong phản ứng CH₃COOH + H₂O ⇌ CH₃COO⁻ + H₃O⁺, acid ở chiều thuận là chất nào?",["H₂O","CH₃COO⁻","CH₃COOH","H₃O⁺"],2,"CH₃COOH cho proton H⁺ cho nước."],
+["Dung dịch NaCl dẫn điện vì nguyên nhân nào?",["NaCl có vị mặn","NaCl phân li thành ion trong nước","Phân tử NaCl chuyển động tự do","Có electron tự do trong dung dịch"],1,"Các ion Na⁺ và Cl⁻ chuyển động có hướng giúp dung dịch dẫn điện."],
+["Dãy nào gồm toàn chất điện li mạnh?",["HCl, H₃PO₄, NaOH","H₂SO₄, MgCl₂, Al₂(SO₄)₃, Ba(OH)₂","HNO₃, CH₃COOH, KOH","H₂S, HF, NaCl"],1,"Acid mạnh, base mạnh và phần lớn muối tan là chất điện li mạnh."],
+["Biểu thức Kc của phản ứng aA + bB ⇌ cC + dD là gì?",["[A]ᵃ[B]ᵇ/[C]ᶜ[D]ᵈ","[C]ᶜ[D]ᵈ/[A]ᵃ[B]ᵇ","[C]+[D]/[A]+[B]","[A][B][C][D]"],1,"Kc bằng tích nồng độ sản phẩm lũy thừa hệ số chia cho tích nồng độ chất đầu lũy thừa hệ số."],
+["Chất xúc tác có tác dụng gì đối với cân bằng hóa học?",["Làm cân bằng chuyển dịch thuận","Làm tăng hằng số cân bằng","Làm cân bằng chuyển dịch nghịch","Không làm chuyển dịch cân bằng, chỉ giúp đạt cân bằng nhanh hơn"],3,"Chất xúc tác làm tăng tốc độ cả hai chiều như nhau."],
+["Ở trạng thái cân bằng, nồng độ các chất trong hệ kín như thế nào?",["Luôn bằng nhau","Không thay đổi theo thời gian","Đều bằng 0","Liên tục tăng"],1,"Cân bằng động có nồng độ các chất không đổi theo thời gian."],
+["Dung dịch acid có pH bằng bao nhiêu ở 25°C?",["Lớn hơn 7","Bằng 7","Nhỏ hơn 7","Luôn bằng 0"],2,"Môi trường acid có pH < 7."],
+["Dung dịch base có pH bằng bao nhiêu ở 25°C?",["Nhỏ hơn 7","Lớn hơn 7","Bằng 7","Không xác định"],1,"Môi trường base có pH > 7."],
+["Chất nào sau đây là chất điện li yếu?",["HCl","NaOH","CH₃COOH","KNO₃"],2,"CH₃COOH là acid yếu, chỉ phân li một phần trong nước."],
+["Khi thêm sản phẩm vào hệ cân bằng, cân bằng thường chuyển dịch theo chiều nào?",["Chiều thuận","Chiều nghịch","Không đổi","Ngừng phản ứng"],1,"Hệ chuyển dịch theo chiều tiêu thụ bớt sản phẩm vừa thêm."],
+["Trong phản ứng thuận nghịch, dấu ⇌ biểu thị điều gì?",["Phản ứng chỉ xảy ra một chiều","Phản ứng xảy ra theo hai chiều ngược nhau","Phản ứng không cần điều kiện","Phản ứng luôn hoàn toàn"],1,"Kí hiệu biểu thị phản ứng thuận nghịch."]
+]},
+{title:"Chương 2: Nitrogen và sulfur",questions:[
+["Trong phân tử N₂ có loại liên kết nào?",["Một liên kết đơn","Một liên kết đôi","Một liên kết ba","Hai liên kết ba"],2,"Hai nguyên tử nitrogen liên kết với nhau bằng liên kết ba."],
+["Số liên kết σ và π trong phân tử N₂ lần lượt là:",["2 và 1","1 và 2","3 và 0","0 và 3"],1,"Liên kết ba gồm 1 liên kết σ và 2 liên kết π."],
+["Số oxi hóa thấp nhất và cao nhất thường gặp của nitrogen trong hợp chất là:",["0 và +5","−3 và +5","−2 và +4","+1 và +3"],1,"Nitrogen có số oxi hóa từ −3 đến +5."],
+["Nitrogen chiếm khoảng bao nhiêu phần trăm thể tích không khí?",["21%","50%","78%","1%"],2,"Nitrogen chiếm khoảng 78% thể tích không khí khô."],
+["Trong phản ứng N₂ + 3H₂ ⇌ 2NH₃, N₂ đóng vai trò gì?",["Chất khử","Chất oxi hóa","Acid","Base"],1,"Nitrogen giảm số oxi hóa từ 0 xuống −3 nên bị khử, là chất oxi hóa."],
+["Phân tử NH₃ có dạng hình học nào?",["Đường thẳng","Tam giác phẳng","Chóp tam giác","Tứ diện đều"],2,"NH₃ có ba liên kết N–H và một cặp electron tự do, dạng chóp tam giác."],
+["Khí NH₃ làm quỳ tím ẩm chuyển sang màu gì?",["Đỏ","Xanh","Vàng","Không đổi"],1,"NH₃ tan trong nước tạo môi trường base yếu."],
+["Trong phương pháp Ostwald, NH₃ bị oxi hóa xúc tác tạo sản phẩm chính đầu tiên là:",["NO","N₂","N₂O","NO₂"],0,"NH₃ bị oxi hóa thành NO, sau đó NO tiếp tục bị oxi hóa thành NO₂."],
+["Mưa acid chủ yếu liên quan đến các khí nào?",["SO₂ và NOₓ","O₂ và N₂","CH₄ và H₂","CO và H₂"],0,"SO₂ và các oxide nitrogen có thể tạo acid khi hòa tan và chuyển hóa trong khí quyển."],
+["Khí màu nâu đỏ thường tạo ra khi Cu phản ứng với HNO₃ đặc, nóng là:",["NO","NO₂","N₂O","NH₃"],1,"NO₂ là khí màu nâu đỏ."],
+["Trong H₂SO₄, sulfur có số oxi hóa là:",["+2","+4","+6","−2"],2,"2(+1) + x + 4(−2) = 0, suy ra x = +6."],
+["Dung dịch H₂SO₄ loãng tác dụng với kim loại đứng trước H tạo khí nào?",["O₂","SO₂","H₂","N₂"],2,"Acid loãng tác dụng với nhiều kim loại đứng trước hydrogen tạo muối và H₂."],
+["Cách pha loãng H₂SO₄ đặc an toàn trong phòng thí nghiệm là:",["Rót từ từ acid vào nước và khuấy đều","Rót nước vào acid","Đổ nhanh acid vào nước","Trộn hai chất cùng lúc"],0,"Luôn rót từ từ acid vào nước, khuấy đều; không làm ngược lại."],
+["Sulfur dioxide tan trong nước tạo dung dịch có tính chất gì?",["Base mạnh","Acid yếu","Trung tính","Base yếu"],1,"SO₂ tan trong nước tạo sulfurous acid H₂SO₃."],
+["Hiện tượng phú dưỡng trong ao hồ chủ yếu do dư thừa ion nào?",["Na⁺ và K⁺","Ca²⁺ và Mg²⁺","NO₃⁻ và phosphate","Cl⁻ và sulfate"],2,"Dư thừa hợp chất nitrogen và phosphorus thúc đẩy tảo phát triển quá mức."]
+]},
+{title:"Chương 3: Đại cương hóa học hữu cơ",questions:[
+["Hợp chất hữu cơ là:",["Mọi hợp chất có carbon","Hợp chất của carbon, trừ một số hợp chất vô cơ của carbon","Chỉ các chất có trong cơ thể sống","Mọi hợp chất có hydrogen"],1,"Một số hợp chất carbon như CO, CO₂, muối carbonate, cyanide, carbide… được xếp vào hợp chất vô cơ."],
+["Hydrocarbon là hợp chất hữu cơ chỉ chứa những nguyên tố nào?",["C và H","C, H và O","C, H và N","C và O"],0,"Hydrocarbon chỉ gồm carbon và hydrogen."],
+["Chất nào sau đây là hydrocarbon?",["CH₃OH","C₂H₆","CH₃Cl","CH₃COOH"],1,"C₂H₆ chỉ chứa C và H."],
+["Liên kết hóa học chủ yếu trong hợp chất hữu cơ là:",["Liên kết ion","Liên kết kim loại","Liên kết cộng hóa trị","Liên kết hydrogen"],2,"Các nguyên tử trong hợp chất hữu cơ chủ yếu liên kết bằng liên kết cộng hóa trị."],
+["Nhóm chức của alcohol là:",["−COOH","−OH","−CHO","−CO−"],1,"Alcohol có nhóm chức hydroxyl −OH liên kết với carbon no."],
+["Nhóm chức của carboxylic acid là:",["−COOH","−OH","−NH₂","−CHO"],0,"Nhóm carboxyl −COOH đặc trưng cho acid carboxylic."],
+["Phương pháp chưng cất dựa trên sự khác nhau về:",["Màu sắc","Nhiệt độ sôi","Khối lượng riêng","Độ cứng"],1,"Các chất có nhiệt độ sôi khác nhau sẽ bay hơi và ngưng tụ ở điều kiện khác nhau."],
+["Phương pháp chiết lỏng–lỏng dựa trên sự khác nhau về:",["Độ tan trong hai dung môi không trộn lẫn","Nhiệt độ nóng chảy","Kích thước phân tử","Khối lượng phân tử"],0,"Chất phân bố khác nhau giữa hai pha lỏng không trộn lẫn."],
+["Phương pháp kết tinh thường dùng để:",["Tách chất khí","Tinh chế chất rắn dựa vào độ tan thay đổi theo nhiệt độ","Tách kim loại bằng nam châm","Đo khối lượng phân tử"],1,"Kết tinh dựa trên độ tan và sự thay đổi độ tan theo nhiệt độ."],
+["Trong sắc kí cột, pha tĩnh thường là:",["Khí trơ","Chất rắn hấp phụ","Dung dịch mẫu","Nước cất"],1,"Pha tĩnh thường là chất rắn có khả năng hấp phụ; pha động đưa mẫu đi qua."],
+["Công thức phân tử cho biết:",["Thứ tự liên kết giữa các nguyên tử","Tỉ lệ tối giản các nguyên tử","Thành phần nguyên tố và số nguyên tử mỗi nguyên tố","Cấu trúc không gian"],2,"CTPT cho biết loại nguyên tố và số nguyên tử của từng nguyên tố trong phân tử."],
+["Công thức đơn giản nhất cho biết:",["Tỉ lệ số nguyên tử tối giản giữa các nguyên tố","Số nguyên tử chính xác trong phân tử","Thứ tự liên kết","Khối lượng riêng"],0,"CTĐGN thể hiện tỉ lệ nguyên tử tối giản."],
+["Công thức đơn giản nhất của C₂H₄ là:",["C₂H₄","CH₂","CH","C₂H₂"],1,"Chia chỉ số 2 và 4 cho 2 được CH₂."],
+["Phổ hồng ngoại (IR) thường được dùng để nhận biết:",["Khối lượng phân tử chính xác","Nhóm chức trong phân tử","Số neutron","Nhiệt độ sôi"],1,"Các liên kết/nhóm chức hấp thụ bức xạ IR ở vùng số sóng đặc trưng."],
+["Trong phổ khối lượng, peak ion phân tử [M⁺] thường giúp xác định:",["Màu sắc hợp chất","Phân tử khối","Độ tan","Nhiệt độ nóng chảy"],1,"Giá trị m/z của ion phân tử thường được dùng để suy ra phân tử khối."]
+]}
+];
+let chapter=0,index=0,answers={},checked={},dark=localStorage.getItem('chem-dark')==='1';
+const $=id=>document.getElementById(id);
+function setTheme(){document.documentElement.dataset.theme=dark?'dark':'light';$('themeBtn').textContent=dark?'☀️ Light mode':'🌙 Dark mode';localStorage.setItem('chem-dark',dark?'1':'0')}
+function key(){return chapter+'-'+index}
+function renderTabs(){$('tabs').innerHTML=chapters.map((c,i)=>`<button class="tab ${i===chapter?'active':''}" onclick="switchChapter(${i})">${c.title}</button>`).join('')}
+function render(){const qs=chapters[chapter].questions,q=qs[index],ans=answers[key()],isChecked=checked[key()];$('chapterLabel').textContent=chapters[chapter].title;$('countLabel').textContent=`Câu ${index+1}/${qs.length}`;$('bar').style.width=((index+1)/qs.length*100)+'%';$('questionArea').innerHTML=`<div class="pill">TRẮC NGHIỆM · 1 ĐIỂM</div><div class="qtitle">${index+1}. ${q[0]}</div><div class="options">${q[1].map((o,i)=>`<button class="opt ${ans===i?'selected':''} ${isChecked&&i===q[2]?'correct':''} ${isChecked&&ans===i&&ans!==q[2]?'wrong':''}" onclick="choose(${i})" ${isChecked?'disabled':''}><span class="letter">${'ABCD'[i]}.</span><span>${o}</span></button>`).join('')}</div>${isChecked?`<div class="explain"><b>${ans===q[2]?'✓ Chính xác!':'✕ Chưa chính xác.'}</b> ${q[3]}</div>`:''}`;$('prev').disabled=index===0;$('next').textContent=index===qs.length-1?'Câu đầu chương ↻':'Câu tiếp →';$('check').disabled=isChecked||ans===undefined;$('answered').textContent=Object.keys(answers).filter(k=>k.startsWith(chapter+'-')).length;$('right').textContent=qs.filter((q,i)=>checked[chapter+'-'+i]&&answers[chapter+'-'+i]===q[2]).length;$('score').textContent=Math.round(100*qs.filter((q,i)=>checked[chapter+'-'+i]&&answers[chapter+'-'+i]===q[2]).length/qs.length)+'%';$('jump').innerHTML=qs.map((q,i)=>`<button class="${answers[chapter+'-'+i]!==undefined?'done':''} ${i===index?'current':''}" onclick="go(${i})">${i+1}</button>`).join('');$('resultPanel').classList.add('hidden')}
+function choose(i){if(checked[key()])return;answers[key()]=i;render()}
+function check(){if(answers[key()]===undefined)return;checked[key()]=true;render()}
+function go(i){index=i;render()}
+function switchChapter(i){chapter=i;index=0;renderTabs();render()}
+function finish(){let qs=chapters[chapter].questions,done=qs.filter((q,i)=>checked[chapter+'-'+i]).length,right=qs.filter((q,i)=>checked[chapter+'-'+i]&&answers[chapter+'-'+i]===q[2]).length;$('resultPanel').classList.remove('hidden');$('resultScore').textContent=`${right}/${qs.length} câu đúng · ${Math.round(right/qs.length*10*10)/10}/10`;$('resultText').textContent=`Bạn đã kiểm tra ${done}/${qs.length} câu. ${done<qs.length?'Các câu chưa kiểm tra vẫn được tính là chưa hoàn thành.':'Hoàn thành chương này rồi!'} Hãy xem lại những câu sai bên dưới.`;$('review').innerHTML=qs.map((q,i)=>`<div class="review-item"><b>Câu ${i+1}.</b> ${q[0]}<div class="small">Đáp án: ${'ABCD'[q[2]]}. ${q[1][q[2]]} ${checked[chapter+'-'+i]&&answers[chapter+'-'+i]===q[2]?'✓':'·'}</div></div>`).join('');$('resultPanel').scrollIntoView({behavior:'smooth'})}
+function reset(){if(!confirm('Làm lại toàn bộ câu hỏi của chương này?'))return;chapters[chapter].questions.forEach((q,i)=>{delete answers[chapter+'-'+i];delete checked[chapter+'-'+i]});index=0;render()}
+$('themeBtn').onclick=()=>{dark=!dark;setTheme()};$('prev').onclick=()=>go(Math.max(0,index-1));$('next').onclick=()=>go(index===chapters[chapter].questions.length-1?0:index+1);$('check').onclick=check;$('finish').onclick=finish;$('reset').onclick=reset;
+setTheme();renderTabs();render();
+</script></body></html>
