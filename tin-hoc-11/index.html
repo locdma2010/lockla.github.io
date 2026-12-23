@@ -1,0 +1,2961 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Ôn tập Tin học 11 - Học kì I</title>
+  <!-- Tải Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Phông chữ Inter sắc nét, dễ đọc trên điện thoại -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Cấu hình phông chữ mặc định và mượt mà khi cuộn trên mobile */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+
+    /* Ẩn thanh cuộn ngang cho thanh chọn bài nhưng vẫn vuốt mượt trên điện thoại */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Định dạng phân số Toán - Vật Lí gọn đẹp */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-size: 0.88em;
+      line-height: 1.05;
+    }
+    .frac-num {
+      border-bottom: 1.25px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .frac-den {
+      padding: 1px 3px 0;
+    }
+
+    /* Kiểu chữ công thức nổi bật */
+    .math-inline {
+      font-weight: 600;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+
+    /* Hiệu ứng xuất hiện nhẹ cho lời giải và hộp thoại */
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade {
+      animation: fadeSlide 0.22s ease-out;
+    }
+
+
+    /* Chế độ tối: bổ sung tách biệt, không thay đổi bố cục giao diện gốc. */
+    html.dark-mode { color-scheme: dark; }
+    html.dark-mode body { background: #0f172a !important; color: #e2e8f0 !important; }
+    html.dark-mode header,
+    html.dark-mode #bottomActionBar { background: rgba(15, 23, 42, 0.96) !important; border-color: #334155 !important; }
+    html.dark-mode [class*="bg-white"] { background-color: #1e293b !important; }
+    html.dark-mode [class*="bg-slate-50"] { background-color: #0f172a !important; }
+    html.dark-mode [class*="bg-slate-100"] { background-color: #1e293b !important; }
+    html.dark-mode [class*="bg-slate-200"] { background-color: #334155 !important; }
+    html.dark-mode [class*="text-slate-900"],
+    html.dark-mode [class*="text-slate-800"],
+    html.dark-mode [class*="text-slate-700"] { color: #e2e8f0 !important; }
+    html.dark-mode [class*="text-slate-600"],
+    html.dark-mode [class*="text-slate-500"] { color: #cbd5e1 !important; }
+    html.dark-mode [class*="text-slate-400"] { color: #94a3b8 !important; }
+    html.dark-mode [class*="border-slate-100"],
+    html.dark-mode [class*="border-slate-200"],
+    html.dark-mode [class*="border-slate-300"] { border-color: #475569 !important; }
+    html.dark-mode [class*="bg-indigo-50"] { background-color: #312e81 !important; }
+    html.dark-mode [class*="bg-sky-100"] { background-color: #0c4a6e !important; }
+    html.dark-mode [class*="bg-emerald-50"] { background-color: #064e3b !important; }
+    html.dark-mode [class*="bg-emerald-100"] { background-color: #065f46 !important; }
+    html.dark-mode [class*="bg-rose-50"] { background-color: #881337 !important; }
+    html.dark-mode [class*="bg-rose-100"] { background-color: #9f1239 !important; }
+    html.dark-mode [class*="bg-amber-50"] { background-color: #78350f !important; }
+    html.dark-mode [class*="bg-amber-100"] { background-color: #92400e !important; }
+    html.dark-mode [class*="bg-violet-100"] { background-color: #4c1d95 !important; }
+    html.dark-mode [class*="text-emerald-950"],
+    html.dark-mode [class*="text-rose-900"],
+    html.dark-mode [class*="text-amber-900"] { color: #f8fafc !important; }
+    html.dark-mode input,
+    html.dark-mode textarea { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+    html.dark-mode input::placeholder,
+    html.dark-mode textarea::placeholder { color: #94a3b8 !important; }
+    html.dark-mode #modalBackdrop > div { background-color: #1e293b !important; border-color: #475569 !important; }
+    html.dark-mode .hover\:bg-slate-50:hover { background-color: #334155 !important; }
+    html.dark-mode .hover\:bg-slate-100:hover { background-color: #334155 !important; }
+    html.dark-mode .hover\:bg-slate-200:hover { background-color: #475569 !important; }
+
+  </style>
+
+  <script>
+    try { if (localStorage.getItem('tin11_dark_mode_v1') === 'true') document.documentElement.classList.add('dark-mode'); } catch (e) {}
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- PHẦN ĐẦU TRANG CỐ ĐỊNH -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 pt-3 pb-2">
+      <!-- Dòng tiêu đề & Tiến độ tổng -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm shrink-0">
+              TH11
+            </span>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">
+              Ôn tập Cuối kì I • Tin học 11
+            </h1>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5 truncate">
+            Tin học 11 • 10 bài • Có chấm điểm &amp; xem đáp án
+          </p>
+        </div>
+
+        <!-- Nút thống kê nhanh -->
+        <div class="shrink-0 flex items-center gap-2">
+          <button id="themeToggleBtn" type="button" aria-label="Bật chế độ tối" aria-pressed="false" title="Bật chế độ tối" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-base transition active:scale-95">🌙</button>
+          <div class="text-right">
+            <div id="overallProgressText" class="text-xs font-bold text-indigo-700">0/0 bài xong</div>
+            <div class="w-24 sm:w-28 h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+              <div id="overallProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thanh chọn từng bài (vuốt ngang mượt trên điện thoại) -->
+      <nav aria-label="Danh sách bài ôn tập" class="mt-3 -mx-4 px-4 overflow-x-auto no-scrollbar">
+        <div id="lessonTabs" class="flex items-center gap-2 pb-1.5 w-max">
+          <!-- Các nút bài học được tạo bằng JavaScript -->
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 pt-4 pb-28">
+    <!-- Thẻ giới thiệu bài học & Bảng kết quả sau khi nộp -->
+    <section id="lessonBanner" class="mb-4"></section>
+
+    <!-- Danh sách các câu hỏi hoặc thẻ lý thuyết -->
+    <section id="lessonContent" class="space-y-6"></section>
+
+    <!-- Nút chuyển nhanh bài tiếp theo -->
+    <section id="lessonNavFooter" class="mt-8 flex items-center justify-between gap-3"></section>
+  </main>
+
+  <!-- THANH CÔNG CỤ CỐ ĐỊNH PHÍA DƯỚI (TỐI ƯU THAO TÁC NGÓN TAY TRÊN MOBILE) -->
+  <footer id="bottomActionBar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_18px_rgba(15,23,42,0.06)]">
+    <div id="actionBarInner" class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <!-- Nội dung thanh nút được cập nhật động theo bài đang mở -->
+    </div>
+  </footer>
+
+  <!-- HỘP THOẠI XÁC NHẬN TÙY CHỈNH (KHÔNG DÙNG alert/confirm) -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 animate-fade">
+      <h3 id="modalTitle" class="text-base font-bold text-slate-900">Xác nhận</h3>
+      <p id="modalMessage" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button id="modalCancelBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 active:scale-95 transition">
+          Hủy
+        </button>
+        <button id="modalConfirmBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- THÔNG BÁO NHANH (TOAST) -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg animate-fade text-center max-w-[90vw]"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * HÀM HỖ TRỢ HIỂN THỊ CÔNG THỨC TOÁN - VẬT LÍ SẮC NÉT
+     * =========================================================================
+     */
+    const frac = (num, den) =>
+      `<span class="frac"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span>`;
+    const m = (txt) => `<span class="math-inline">${txt}</span>`;
+
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>\"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;'
+      }[ch]));
+    }
+
+    /**
+     * =========================================================================
+     * DỮ LIỆU ĐẦY ĐỦ CHƯƠNG 1: DAO ĐỘNG (VẬT LÍ 11 - ÔN TẬP CUỐI KÌ I)
+     * Đã rà soát toàn bộ đáp án, kí hiệu vật lí và lời giải chi tiết.
+     * Quy ước điểm theo ma trận trường:
+     * - Trắc nghiệm 4 phương án: 0,25 điểm / câu
+     * - Trắc nghiệm Đúng/Sai: 0,25 điểm / ý đúng (4 ý = 1,0 điểm / câu)
+     * - Trắc nghiệm Trả lời ngắn: 0,5 điểm / câu
+     * =========================================================================
+     */
+    const LESSONS = [
+  {
+    "id": "bai1",
+    "shortTitle": "Bài 1",
+    "title": "Bài 1: Hệ điều hành",
+    "subtitle": "Ôn tập 15 câu trắc nghiệm ABCD theo tài liệu Tin học 11.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "tin11_bai1_mcq1",
+        "num": 1,
+        "q": "Quá trình hình thành và phát triển của hệ điều hành máy tính cá nhân có liên quan chặt chẽ đến tiêu chí nào sau đây?",
+        "options": [
+          "Có nhiều tiện ích nâng cao.",
+          "Sự thân thiện, dễ sử dụng.",
+          "Điều khiển một cách tự động.",
+          "Có nhiều tiện ích nâng cao, sự thân thiện, dễ sử dụng, điều khiển một cách tự động"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai1_mcq2",
+        "num": 2,
+        "q": "Phát biểu nào sau đây đúng?",
+        "options": [
+          "Cơ chế \"plug & play\" giúp hệ điều hành nhận biết các thiết bị ngoại vi ngay khi khởi động máy.",
+          "Giao diện đồ họa có tính trực quan, giúp người dùng giao tiếp với máy tính dễ dàng.",
+          "Một số hệ điều hành đã hỗ trợ giao tiếp bằng giọng nói.",
+          "Cơ chế \"plug & play\" giúp hệ điều hành nhận biết các thiết bị ngoại vi ngay khi khởi động máy, giao diện đồ họa có tính trực quan, giúp người dùng giao tiếp với máy tính dễ dàng, một số hệ điều hành đã hỗ trợ giao tiếp bằng giọng nói"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai1_mcq3",
+        "num": 3,
+        "q": "Cơ chế \"plug & play\" lần đầu tiên được sử dụng ở phiên bản nào của Windows?",
+        "options": [
+          "Windows 95",
+          "Phiên bản 1",
+          "Phiên bản 3",
+          "Windows XP"
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai1_mcq4",
+        "num": 4,
+        "q": "Hệ điều hành LINUX có nguồn gốc từ hệ điều hành nào dưới đây?",
+        "options": [
+          "Windows XP",
+          "UNIX",
+          "Android",
+          "iOS"
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai1_mcq5",
+        "num": 5,
+        "q": "Đặc trưng quan trọng của hệ điều hành cho thiết bị di động là:",
+        "options": [
+          "Không chỉ dùng để nghe, gọi mà còn được trang bị rất nhiều tiện ích cá nhân.",
+          "Khả năng kết nối mạng không dây.",
+          "Giao diện tiện lợi nhờ tích hợp nhiều cảm biến.",
+          "Không chỉ dùng để nghe, gọi mà còn được trang bị rất nhiều tiện ích cá nhân, khả năng kết nối mạng không dây, giao diện tiện lợi nhờ tích hợp nhiều cảm biến"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai1_mcq6",
+        "num": 6,
+        "q": "Hệ điều hành của máy tính cá nhân không có hệ điều hành nào sau đây?",
+        "options": [
+          "Windows",
+          "Linux và các phiên bản khác",
+          "iOS",
+          "Windows, Linux và các phiên bản khác"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai1_mcq7",
+        "num": 7,
+        "q": "Hệ điều hành phổ biến cho thiết bị di động là hệ điều hành nào?",
+        "options": [
+          "Android, Windows",
+          "iOS, Linux",
+          "Android, iOS",
+          "Windows"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai1_mcq8",
+        "num": 8,
+        "q": "Trong giờ thực hành, bạn Huy cần cài đặt hệ điều hành cho một máy tính để bàn mới. Huy tìm hiểu và biết rằng có nhiều hệ điều hành được thiết kế dành cho máy tính cá nhân. Theo em, phương án nào sau đây gồm các hệ điều hành phù hợp với máy tính cá nhân?",
+        "options": [
+          "Android và iOS.",
+          "iOS và Windows Phone.",
+          "Android và Windows Phone.",
+          "Windows và Linux."
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai1_mcq9",
+        "num": 9,
+        "q": "Khi tìm hiểu lịch sử phát triển hệ điều hành, bạn Phúc đọc được thông tin Linux được phát triển dựa trên những ý tưởng và nguyên lí của một hệ điều hành có trước. Phúc muốn xác định hệ điều hành đó để hoàn thành bài báo cáo. Phúc nên chọn đáp án nào?",
+        "options": [
+          "UNIX.",
+          "Windows XP.",
+          "iOS.",
+          "Android."
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai1_mcq10",
+        "num": 10,
+        "q": "Bạn Ngọc sử dụng điện thoại thông minh có cảm biến gia tốc, cảm biến ánh sáng và GPS. Khi xoay điện thoại, màn hình tự động đổi hướng; khi sử dụng bản đồ, điện thoại xác định vị trí của người dùng. Những đặc điểm nào giúp hệ điều hành trên thiết bị di động hỗ trợ các hoạt động này?",
+        "options": [
+          "Chỉ có khả năng quản lí tệp và thư mục.",
+          "Khả năng kết nối mạng không dây và khai thác các cảm biến tích hợp trên thiết bị.",
+          "Chỉ hỗ trợ giao diện dòng lệnh để nhập lệnh.",
+          "Chỉ cho phép thực hiện chức năng nghe và gọi."
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai1_mcq11",
+        "num": 11,
+        "q": "Trong quá trình phát triển hệ điều hành máy tính cá nhân, yếu tố nào giúp người dùng dễ dàng thao tác với máy tính mà không cần ghi nhớ nhiều câu lệnh?",
+        "options": [
+          "Tăng kích thước bộ nhớ lưu trữ.",
+          "Tăng số lượng cổng kết nối trên máy tính.",
+          "Phát triển giao diện đồ họa trực quan, thân thiện.",
+          "Tăng tốc độ quay của quạt tản nhiệt."
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai1_mcq12",
+        "num": 12,
+        "q": "Khi kết nối một máy in mới với máy tính, hệ điều hành có thể tự nhận biết thiết bị và hỗ trợ cài đặt để sử dụng. Đặc điểm này liên quan đến cơ chế nào?",
+        "options": [
+          "Plug & Play.",
+          "Định dạng ổ đĩa.",
+          "Nén dữ liệu.",
+          "Sao lưu dữ liệu."
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai1_mcq13",
+        "num": 13,
+        "q": "Một học sinh muốn tìm hiểu hệ điều hành mã nguồn mở có thể được sử dụng trên máy tính cá nhân và có nhiều bản phân phối khác nhau. Hệ điều hành nào phù hợp nhất?",
+        "options": [
+          "iOS.",
+          "Windows Phone.",
+          "Android.",
+          "Linux."
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai1_mcq14",
+        "num": 14,
+        "q": "Khi sử dụng điện thoại thông minh, người dùng có thể cài đặt ứng dụng, kết nối Wi-Fi, định vị GPS và điều khiển một số chức năng bằng giọng nói. Điều này thể hiện đặc điểm nào của hệ điều hành di động?",
+        "options": [
+          "Chỉ phục vụ chức năng nghe và gọi.",
+          "Hỗ trợ nhiều tiện ích cá nhân và khai thác các khả năng của thiết bị.",
+          "Chỉ hoạt động khi điện thoại được kết nối với máy tính.",
+          "Không hỗ trợ các ứng dụng của bên thứ ba."
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai1_mcq15",
+        "num": 15,
+        "q": "Phát biểu nào sau đây không đúng về hệ điều hành máy tính cá nhân và thiết bị di động?",
+        "options": [
+          "Windows và Linux là những hệ điều hành có thể sử dụng trên máy tính cá nhân.",
+          "Android và iOS là những hệ điều hành phổ biến trên thiết bị di động.",
+          "Mọi hệ điều hành máy tính cá nhân đều có thể cài đặt và sử dụng trực tiếp trên mọi điện thoại thông minh.",
+          "Hệ điều hành giúp quản lý tài nguyên phần cứng và hỗ trợ phần mềm ứng dụng hoạt động."
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      }
+    ],
+    "tf": [],
+    "short": []
+  },
+  {
+    "id": "bai2",
+    "shortTitle": "Bài 2",
+    "title": "Bài 2: Thực hành sử dụng hệ điều hành",
+    "subtitle": "Ôn tập 15 câu trắc nghiệm ABCD theo tài liệu Tin học 11.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "tin11_bai2_mcq1",
+        "num": 1,
+        "q": "Màn hình nền của Windows thường gồm có các đối tượng nào?",
+        "options": [
+          "Biểu tượng của các đối tượng",
+          "Thanh công việc",
+          "Thanh trạng thái, cửa sổ ứng dụng",
+          "Biểu tượng của các đối tượng, thanh công việc, thanh trạng thái, cửa sổ ứng dụng"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai2_mcq2",
+        "num": 2,
+        "q": "Màn hình nền của Ubuntu thường gồm có các đối tượng nào?",
+        "options": [
+          "Danh mục ứng dụng",
+          "Cửa sổ ứng dụng",
+          "Thanh trạng thái",
+          "Danh mục ứng dụng, cửa sổ ứng dụng,  thanh trạng thái"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai2_mcq3",
+        "num": 3,
+        "q": "Thanh trạng thái của Windows không hiển thị biểu tượng nào trong các biểu tượng sau?",
+        "options": [
+          "Dung lượng pin",
+          "Kết nối mạng",
+          "Thư mục",
+          "Ngày giờ"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai2_mcq4",
+        "num": 4,
+        "q": "Hãy cho biết đâu là thao tác làm việc với biểu tượng ?",
+        "options": [
+          "Nháy chuột",
+          "Nháy đúp chuột",
+          "Nháy nút phải chuột",
+          "Nháy chuột, nháy đúp chuột, nháy nút phải chuột"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai2_mcq5",
+        "num": 5,
+        "q": "Hãy kể tên một số tiện ích của  hệ điều hành cho thiết bị di động ?",
+        "options": [
+          "Quản lí danh bạ",
+          "Nhắn tin",
+          "Quản lí ảnh",
+          "Quản lí danh bạ, nhắn tin, quản lí ảnh"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai2_mcq6",
+        "num": 6,
+        "q": "Giao diện quản lí danh bạ cho thiết bị di động không có chức năng nào trong các chức năng sau?",
+        "options": [
+          "Hiển thị danh bạ",
+          "Thêm một người vào danh bạ",
+          "Quản lí ảnh",
+          "Xoá một người khỏi danh bạ"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai2_mcq7",
+        "num": 7,
+        "q": "Trong giờ thực hành Tin học, bạn Minh khởi động máy tính sử dụng hệ điều hành Windows. Trên màn hình, Minh nhìn thấy các biểu tượng phần mềm, thanh tác vụ ở phía dưới và cửa sổ của một ứng dụng đang mở. Nhận định nào sau đây phù hợp nhất với tình huống trên?",
+        "options": [
+          "Màn hình nền chỉ hiển thị các biểu tượng phần mềm.",
+          "Màn hình nền chỉ gồm thanh tác vụ và đồng hồ hệ thống.",
+          "Màn hình nền có thể chứa các biểu tượng, thanh tác vụ và cửa sổ ứng dụng khi ứng dụng được mở.",
+          "Màn hình nền chỉ hiển thị cửa sổ ứng dụng, không có các thành phần khác."
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai2_mcq8",
+        "num": 8,
+        "q": "Bạn Lan muốn mở phần mềm PowerPoint từ biểu tượng trên màn hình nền Windows. Sau đó, Lan muốn xem các lệnh có thể thực hiện với biểu tượng này. Lan cần thực hiện những thao tác nào?",
+        "options": [
+          "Nháy đúp chuột vào biểu tượng để mở phần mềm; nháy nút phải chuột để hiển thị menu ngữ cảnh.",
+          "Chỉ cần di chuyển con trỏ chuột đến biểu tượng là phần mềm tự động mở.",
+          "Nhấn phím Enter liên tục mà không cần chọn biểu tượng.",
+          "Kéo biểu tượng vào thanh tác vụ để mở phần mềm ngay lập tức."
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai2_mcq9",
+        "num": 9,
+        "q": "Trong chuyến tham quan trải nghiệm, bạn An sử dụng điện thoại để lưu số điện thoại của giáo viên, gửi tin nhắn cho bạn bè và xem lại những bức ảnh đã chụp. Những hoạt động nào sau đây là ví dụ về các tiện ích thường có trên hệ điều hành di động?",
+        "options": [
+          "Biên dịch chương trình, quản lí cơ sở dữ liệu và thiết kế mạch điện.",
+          "Quản lí danh bạ, nhắn tin và quản lí hình ảnh.",
+          "Chỉ quản lí các tệp văn bản trên máy tính để bàn.",
+          "Chỉ điều khiển máy in và máy quét."
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai2_mcq10",
+        "num": 10,
+        "q": "Bạn Hùng muốn lưu số điện thoại của một người bạn mới vào điện thoại. Sau đó, Hùng cần tìm lại thông tin liên hệ và xóa một số điện thoại không còn sử dụng. Ứng dụng quản lí danh bạ có thể hỗ trợ những thao tác nào?",
+        "options": [
+          "Chỉ hiển thị danh sách liên hệ đã lưu.",
+          "Chỉ thêm mới thông tin liên hệ.",
+          "Chỉ xóa thông tin liên hệ không còn sử dụng.",
+          "Hiển thị, thêm mới, tìm kiếm và xóa thông tin liên hệ."
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai2_mcq11",
+        "num": 11,
+        "q": "Khi sử dụng Ubuntu, bạn Nam muốn mở một chương trình đã cài đặt trên máy tính. Nam có thể sử dụng thành phần nào của giao diện hệ điều hành để tìm chương trình?",
+        "options": [
+          "Thùng rác của máy tính.",
+          "Thanh trạng thái của màn hình.",
+          "Danh mục ứng dụng.",
+          "Cửa sổ thông báo pin."
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai2_mcq12",
+        "num": 12,
+        "q": "Bạn Hoa quan sát khu vực thông báo ở góc thanh tác vụ của Windows để kiểm tra tình trạng hoạt động của máy tính. Thông tin nào sau đây thường có thể được hiển thị tại khu vực này?",
+        "options": [
+          "Trạng thái kết nối mạng và ngày giờ hệ thống.",
+          "Danh sách toàn bộ thư mục trong ổ đĩa.",
+          "Nội dung chi tiết của tệp văn bản đang soạn thảo.",
+          "Toàn bộ các trang trình chiếu trong PowerPoint."
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai2_mcq13",
+        "num": 13,
+        "q": "Trên màn hình nền Windows, bạn Phúc muốn đổi tên một biểu tượng tệp. Phúc nháy nút phải chuột vào biểu tượng để tìm lệnh phù hợp. Thao tác này sẽ giúp Phúc thực hiện điều gì?",
+        "options": [
+          "Tự động mở tệp bằng cách nháy một lần.",
+          "Xóa ngay tệp mà không cần xác nhận.",
+          "Tắt toàn bộ hệ điều hành.",
+          "Mở menu ngữ cảnh chứa các lệnh thao tác với đối tượng."
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai2_mcq14",
+        "num": 14,
+        "q": "Trong giờ thực hành, Mai muốn tìm lại một bức ảnh đã lưu trên điện thoại thông minh để gửi cho bạn. Tiện ích nào phù hợp nhất với nhu cầu này?",
+        "options": [
+          "Ứng dụng quản lí danh bạ.",
+          "Ứng dụng quản lí ảnh.",
+          "Ứng dụng đồng hồ.",
+          "Ứng dụng ghi âm."
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai2_mcq15",
+        "num": 15,
+        "q": "Khi sử dụng điện thoại thông minh, Tuấn muốn tìm số điện thoại của giáo viên bằng cách nhập tên vào ô tìm kiếm trong ứng dụng Danh bạ. Nhận định nào sau đây là đúng?",
+        "options": [
+          "Chức năng tìm kiếm chỉ có trên máy tính để bàn.",
+          "Muốn tìm số điện thoại, Tuấn phải xóa danh bạ cũ và nhập lại toàn bộ.",
+          "Chức năng tìm kiếm giúp xác định nhanh thông tin liên hệ đã lưu.",
+          "Ứng dụng Danh bạ chỉ có chức năng hiển thị giờ hiện tại."
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      }
+    ],
+    "tf": [],
+    "short": []
+  },
+  {
+    "id": "bai3",
+    "shortTitle": "Bài 3",
+    "title": "Bài 3: Phần mềm nguồn mở và phần mềm sử dụng trên Internet",
+    "subtitle": "Ôn tập 5 câu Đúng/Sai (20 nhận định) theo tài liệu Tin học 11.",
+    "type": "quiz",
+    "mcq": [],
+    "tf": [
+      {
+        "id": "tin11_bai3_tf1",
+        "num": 1,
+        "stem": "Phần mềm nguồn mở và phần mềm thương mại đều có vai trò riêng trong hệ sinh thái công nghệ. Có các nhận định như sau:",
+        "items": [
+          {
+            "key": "a",
+            "text": "Phần mềm thương mại đóng vai trò cung cấp nguồn thu cho nhà phát triển.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Phần mềm nguồn mở luôn thay thế được phần mềm thương mại.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Phần mềm thương mại thường không có dịch vụ hỗ trợ kỹ thuật.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Một trường học có thể dùng LibreOffice thay cho phần mềm có phí để tiết kiệm chi phí.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      },
+      {
+        "id": "tin11_bai3_tf2",
+        "num": 2,
+        "stem": "Phần mềm chạy trên Internet giúp việc học tập và làm việc thuận tiện hơn. Có các nhận định như sau:",
+        "items": [
+          {
+            "key": "a",
+            "text": "Phần mềm trực tuyến không bao giờ yêu cầu tài khoản.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Phần mềm trực tuyến có thể dùng trên nhiều thiết bị khác nhau.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Google Docs là ví dụ về phần mềm chạy trên Internet.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Một học sinh có thể làm bài tập nhóm cùng bạn bằng cách chia sẻ tài liệu Google Drive.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      },
+      {
+        "id": "tin11_bai3_tf3",
+        "num": 3,
+        "stem": "Phần mềm nguồn mở được cộng đồng phát triển rộng rãi. Hãy xem các phát biểu sau đúng hay sai:",
+        "items": [
+          {
+            "key": "a",
+            "text": "GIMP là ví dụ về phần mềm thương mại.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "IDLE (Python) cũng là phần mềm nguồn mở.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Phần mềm nguồn mở luôn có hỗ trợ kỹ thuật từ nhà sản xuất.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Người dùng có thể đề xuất tính năng mới trên diễn đàn cộng đồng mã mở.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      },
+      {
+        "id": "tin11_bai3_tf4",
+        "num": 4,
+        "stem": "Sử dụng phần mềm trực tuyến đòi hỏi người dùng phải hiểu cách bảo mật thông tin cá nhân. Hãy xem các phát biểu sau đúng hay sai:",
+        "items": [
+          {
+            "key": "a",
+            "text": "Muốn dùng phần mềm trực tuyến, máy tính cần kết nối Internet.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Tài liệu chia sẻ trực tuyến luôn được bảo mật tuyệt đối.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Tệp lưu trên Google Drive có thể truy cập ở mọi nơi.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Một học sinh nên đặt mật khẩu mạnh cho tài khoản Google trước khi dùng tài liệu online.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      },
+      {
+        "id": "tin11_bai3_tf5",
+        "num": 5,
+        "stem": "Trong quá trình thực hiện dự án học tập, nhóm học sinh lớp 10 cần soạn thảo báo cáo, thiết kế hình ảnh minh họa và chia sẻ tài liệu để các thành viên cùng chỉnh sửa. Nhóm quyết định sử dụng phần mềm nguồn mở và phần mềm trực tuyến nhằm tiết kiệm chi phí và thuận tiện khi làm việc. Các phát biểu sau đây:",
+        "items": [
+          {
+            "key": "a",
+            "text": "Nhóm có thể sử dụng LibreOffice để soạn thảo báo cáo mà không phải trả phí bản quyền.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Khi sử dụng Google Docs, các thành viên không thể cùng chỉnh sửa một tài liệu tại cùng thời điểm.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Nhóm có thể sử dụng GIMP để chỉnh sửa hình ảnh minh họa cho dự án.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Khi chia sẻ tài liệu trên Google Drive, bất kỳ ai trên Internet cũng có thể xem được tài liệu dù chưa được cấp quyền truy cập.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      }
+    ],
+    "short": []
+  },
+  {
+    "id": "bai5",
+    "shortTitle": "Bài 5",
+    "title": "Bài 5: Kết nối máy tính với các thiết bị số",
+    "subtitle": "Ôn tập 15 câu trắc nghiệm ABCD theo tài liệu Tin học 11.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "tin11_bai5_mcq1",
+        "num": 1,
+        "q": "Thiết bị nào sau đây là thiết bị vào?",
+        "options": [
+          "Màn hình",
+          "Chuột",
+          "Loa",
+          "Máy in"
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai5_mcq2",
+        "num": 2,
+        "q": "Máy in nào sau đây có đặc điểm thích hợp để in ảnh màu, phông bạt quảng cáo với kích thước đa dạng và chi phí thấp?",
+        "options": [
+          "Máy in phun",
+          "Máy in kim",
+          "Máu in laser",
+          "Máy in nhiệt"
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai5_mcq3",
+        "num": 3,
+        "q": "Em cần kết nối máy tính với máy chiếu, em sẽ sử dụng cổng nào dưới đây?",
+        "options": [
+          "Cổng COM",
+          "Cổng HDMI",
+          "Cổng USB",
+          "Đáp án khác."
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai5_mcq4",
+        "num": 4,
+        "q": "Thông số của thiết bị màn hình là:",
+        "options": [
+          "Kích thước",
+          "Độ phân giải",
+          "Tần số quét",
+          "Kích thước, độ phân giải, tần số quét"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai5_mcq5",
+        "num": 5,
+        "q": "Các thiết bị vào ra là?",
+        "options": [
+          "Nhóm thiết bị chứa dữ liệu tạm thời",
+          "Nhóm thiết bị chứa các dữ liệu lâu dài",
+          "Nhóm các thiết bị ngoại vi đa dạng và phong phú nhất của máy tính",
+          "Nhóm thiết bị chứa dữ liệu từ bên trong máy tính"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai5_mcq6",
+        "num": 6,
+        "q": "Tần số quét là?",
+        "options": [
+          "Số điểm ảnh theo chiều ngang và chiều dọc của màn hình",
+          "Độ dài đường chéo trên màn hình",
+          "Hình ảnh trên màn hình được tạo liên tục",
+          "Khoảng thời gian cần thiết để có thể đổi màu một điểm ảnh"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai5_mcq7",
+        "num": 7,
+        "q": "Thiết bị nào sau đây được sử dụng để đưa dữ liệu hình ảnh vào máy tính?",
+        "options": [
+          "Máy in",
+          "Máy quét",
+          "Loa",
+          "Máy chiếu"
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai5_mcq8",
+        "num": 8,
+        "q": "Một cửa hàng cần in số lượng lớn tài liệu văn bản với tốc độ nhanh, chữ in rõ nét. Loại máy in nào phù hợp nhất?",
+        "options": [
+          "Máy in kim",
+          "Máy in nhiệt",
+          "Máy in laser",
+          "Máy in phun"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai5_mcq9",
+        "num": 9,
+        "q": "Thông số nào sau đây thể hiện số lần hình ảnh trên màn hình được làm mới trong một giây?",
+        "options": [
+          "Độ phân giải",
+          "Kích thước màn hình",
+          "Thời gian đáp ứng",
+          "Tần số quét"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai5_mcq10",
+        "num": 10,
+        "q": "Khi muốn truyền hình ảnh và âm thanh từ máy tính sang màn hình hoặc máy chiếu thông qua một kết nối kỹ thuật số, cổng nào sau đây thường được sử dụng?",
+        "options": [
+          "Cổng HDMI",
+          "Cổng PS/2",
+          "Cổng COM",
+          "Cổng âm thanh"
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai5_mcq11",
+        "num": 11,
+        "q": "Thiết bị nào sau đây được sử dụng để thu âm và đưa dữ liệu âm thanh vào máy tính?",
+        "options": [
+          "Loa",
+          "Máy chiếu",
+          "Micro",
+          "Máy in"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai5_mcq12",
+        "num": 12,
+        "q": "Một văn phòng cần in hóa đơn bán hàng nhiều liên cùng lúc. Loại máy in nào phù hợp nhất?",
+        "options": [
+          "Máy in phun",
+          "Máy in kim",
+          "Máy in laser",
+          "Máy in ảnh chuyên dụng"
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai5_mcq13",
+        "num": 13,
+        "q": "Độ phân giải của màn hình thường được biểu thị bằng thông số nào sau đây?",
+        "options": [
+          "Số điểm ảnh theo chiều ngang và chiều dọc",
+          "Độ dài đường chéo của màn hình",
+          "Số lần màn hình làm mới hình ảnh trong một giây",
+          "Thời gian cần thiết để một điểm ảnh đổi màu"
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai5_mcq14",
+        "num": 14,
+        "q": "Khi cần kết nối máy tính với một thiết bị ngoại vi để truyền dữ liệu và cấp nguồn, cổng nào sau đây thường được sử dụng?",
+        "options": [
+          "Cổng VGA",
+          "Cổng PS/2",
+          "Cổng âm thanh",
+          "Cổng USB"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai5_mcq15",
+        "num": 15,
+        "q": "Thiết bị nào sau đây vừa có thể hiển thị thông tin từ máy tính, vừa có thể nhận thao tác điều khiển trực tiếp từ người dùng?",
+        "options": [
+          "Loa",
+          "Máy in",
+          "Màn hình cảm ứng",
+          "Máy chiếu thông thường"
+        ],
+        "ans": 2,        "exp": "Đáp án theo tài liệu ôn tập."
+      }
+    ],
+    "tf": [],
+    "short": []
+  },
+  {
+    "id": "bai6",
+    "shortTitle": "Bài 6",
+    "title": "Bài 6: Lưu trữ và chia sẻ tệp tin trên Internet",
+    "subtitle": "Ôn tập 15 câu trắc nghiệm ABCD theo tài liệu Tin học 11.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "tin11_bai6_mcq1",
+        "num": 1,
+        "q": "Đâu là dịch vụ lưu trữ và chia sẻ thông tin trực tuyến của Google?",
+        "options": [
+          "One Drive",
+          "iCloud",
+          "Dropbox",
+          "Google Drive"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai6_mcq2",
+        "num": 2,
+        "q": "Ở chế độ chia sẻ nào, người dùng được đổi tên tệp?",
+        "options": [
+          "Chế độ chỉnh sửa.",
+          "Chỉ chủ sở hữu mới được quyền đổi tên tệp.",
+          "Chế độ nhận xét.",
+          "Chế độ chỉ xem."
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai6_mcq3",
+        "num": 3,
+        "q": "Sau khi chia sẻ thư mục, tệp người dùng có thể?",
+        "options": [
+          "Xóa bỏ tệp đã chia sẻ",
+          "Hủy bỏ hoặc thay đổi chế độ chia sẻ",
+          "Làm mới tệp chia sẻ",
+          "Chèn thêm tệp"
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai6_mcq4",
+        "num": 4,
+        "q": "Internet giúp khắc phục giới hạn lưu trữ bằng ?",
+        "options": [
+          "Các dịch vụ chia sẻ tệp tin trực tuyến",
+          "Phân phối bán lẻ bộ nhớ",
+          "Cho người dùng thuê bộ nhớ",
+          "Bắt người dùng mua phần mềm thứ 3"
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai6_mcq5",
+        "num": 5,
+        "q": "Người dùng đăng ký sử dụng dịch vụ và được cấp một không gian lưu trữ trực tuyến gọi là:",
+        "options": [
+          "Cầu kết nối",
+          "Nhà lưu trữ",
+          "Đĩa trực tuyến",
+          "Cổng chia sẻ"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai6_mcq6",
+        "num": 6,
+        "q": "Người dùng có thể xem, nhận xét và thực hiện mọi thao tác với thư mục và tệp là quyền?",
+        "options": [
+          "Chỉ xem",
+          "Chỉnh sửa",
+          "Được nhận xét",
+          "Xoá dữ liệu"
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai6_mcq7",
+        "num": 7,
+        "q": "Lan muốn lưu trữ bài tập trực tuyến để có thể mở và sử dụng trên nhiều thiết bị có kết nối Internet. Dịch vụ nào sau đây của Microsoft có thể đáp ứng nhu cầu này?",
+        "options": [
+          "Google Drive",
+          "Dropbox",
+          "OneDrive",
+          "iCloud"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai6_mcq8",
+        "num": 8,
+        "q": "Thầy giáo chia sẻ một tệp bài tập trên Google Drive và cấp cho học sinh quyền nhận xét. Với quyền này, học sinh có thể thực hiện thao tác nào sau đây?",
+        "options": [
+          "Xóa tệp của chủ sở hữu",
+          "Thay đổi nội dung tệp trực tiếp",
+          "Chuyển quyền sở hữu tệp",
+          "Thêm nhận xét vào tệp"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai6_mcq9",
+        "num": 9,
+        "q": "Khi không muốn một người tiếp tục truy cập vào thư mục đã chia sẻ trên Google Drive, chủ sở hữu nên thực hiện thao tác nào?",
+        "options": [
+          "Thay đổi hoặc thu hồi quyền truy cập của người đó",
+          "Đổi tên thư mục",
+          "Tải thư mục về máy tính",
+          "Tạo bản sao của thư mục"
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai6_mcq10",
+        "num": 10,
+        "q": "Một nhóm học sinh cần cùng nhau bổ sung nội dung và chỉnh sửa báo cáo được lưu trên Google Drive. Nhóm trưởng nên cấp quyền nào cho các thành viên?",
+        "options": [
+          "Người xem",
+          "Người chỉnh sửa",
+          "Người nhận xét",
+          "Không có quyền truy cập"
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai6_mcq11",
+        "num": 11,
+        "q": "Dịch vụ nào sau đây của Apple hỗ trợ lưu trữ dữ liệu trực tuyến và đồng bộ dữ liệu giữa các thiết bị trong hệ sinh thái Apple?",
+        "options": [
+          "OneDrive",
+          "Dropbox",
+          "Google Drive",
+          "iCloud"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai6_mcq12",
+        "num": 12,
+        "q": "Khi chia sẻ một tài liệu trực tuyến với quyền Người xem, người được chia sẻ thường có thể thực hiện thao tác nào?",
+        "options": [
+          "Xem nội dung tài liệu",
+          "Chỉnh sửa trực tiếp nội dung tài liệu",
+          "Xóa tài liệu gốc của chủ sở hữu",
+          "Thay đổi quyền truy cập của những người khác"
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai6_mcq13",
+        "num": 13,
+        "q": "Ưu điểm nổi bật của việc lưu trữ tệp trên dịch vụ đám mây là gì?",
+        "options": [
+          "Không cần kết nối Internet trong mọi trường hợp",
+          "Có thể truy cập tệp từ nhiều thiết bị có kết nối Internet",
+          "Dữ liệu không bao giờ có nguy cơ bị mất",
+          "Không cần tài khoản khi sử dụng mọi dịch vụ"
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai6_mcq14",
+        "num": 14,
+        "q": "Minh chia sẻ một thư mục trên Google Drive cho bạn bè. Sau đó, Minh muốn một người bạn không còn truy cập được thư mục này. Minh nên làm gì?",
+        "options": [
+          "Đổi tên thư mục",
+          "Di chuyển thư mục sang vị trí khác",
+          "Xóa quyền truy cập của người bạn đó",
+          "Tạo thêm một thư mục mới"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai6_mcq15",
+        "num": 15,
+        "q": "Một nhóm học sinh muốn góp ý cho báo cáo trực tuyến nhưng không được phép tự ý thay đổi nội dung chính. Nhóm trưởng nên cấp quyền nào?",
+        "options": [
+          "Người chỉnh sửa",
+          "Người xem",
+          "Chủ sở hữu",
+          "Người nhận xét"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      }
+    ],
+    "tf": [],
+    "short": []
+  },
+  {
+    "id": "bai7",
+    "shortTitle": "Bài 7",
+    "title": "Bài 7: Thực hành tìm kiếm thông tin trên Internet",
+    "subtitle": "Ôn tập 5 câu Đúng/Sai (20 nhận định) theo tài liệu Tin học 11.",
+    "type": "quiz",
+    "mcq": [],
+    "tf": [
+      {
+        "id": "tin11_bai7_tf1",
+        "num": 1,
+        "stem": "Lan muốn tìm “thời khóa biểu học kỳ II file PDF” trên Internet. Lan nhập từ khóa: “thời khóa biểu học kì II filetype:pdf”. Nhận định sau:",
+        "items": [
+          {
+            "key": "a",
+            "text": "Đây là cách tìm kiếm chính xác hơn vì đã thu hẹp kết quả về tệp PDF.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Lan đã áp dụng đúng tiêu chí “filetype:pdf” để nâng cao hiệu quả tìm kiếm.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Cách nhập từ khóa này sẽ tìm được tất cả các tệp Word và PDF.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Nếu kết quả chưa đúng ý, Lan có thể thay đổi từ khóa và tìm lại.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      },
+      {
+        "id": "tin11_bai7_tf2",
+        "num": 2,
+        "stem": "Nam dùng điện thoại để tìm kiếm bằng giọng nói. Khi Nam đọc từ khóa “thời tiết Cần Thơ hôm nay”, nhưng hệ thống lại nhận thành “thời tiết Cần Thơ hôm sau”. Nhận định sau đây:",
+        "items": [
+          {
+            "key": "a",
+            "text": "Hệ thống luôn nhận giọng nói chính xác nên Nam không cần kiểm tra.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Nam có thể bấm lại biểu tượng micro để đọc lại từ khóa.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Nam cần kiểm tra lại từ khóa được điền tự động sau khi đọc.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Mặc dù từ khóa sai, kết quả tìm kiếm vẫn có thể đúng mong muốn.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      },
+      {
+        "id": "tin11_bai7_tf3",
+        "num": 3,
+        "stem": "Hà muốn trải nghiệm ba máy tìm kiếm phổ biến để so sánh. Hà nhập từ khóa “máy tìm kiếm phổ biến nhất” trên Google. Có các nhận định sau đây:",
+        "items": [
+          {
+            "key": "a",
+            "text": "Hà có thể ghi lại URL của 3 máy tìm kiếm mà kết quả gợi ý.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Hà phải dùng duy nhất Google mới tìm được các máy tìm kiếm khác.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Hà có thể so sánh tính năng giữa các máy tìm kiếm dựa trên trải nghiệm thực tế.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Hà không thể so sánh để lựa chọn công cụ phù hợp hơn với nhu cầu vì ba máy đều có công cụ tìm kiếm như nhau.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      },
+      {
+        "id": "tin11_bai7_tf4",
+        "num": 4,
+        "stem": "Trong một tiết Tin học, Minh tìm từ khóa “lịch hoạt động Thư viện trường”. Tuy nhiên kết quả không đúng mong muốn nên Minh thay đổi từ khóa thành “thông báo Thư viện trường THPT A filetype:pdf” và tìm lại. Có các nhận định sau đây:",
+        "items": [
+          {
+            "key": "a",
+            "text": "Minh đã thay đổi từ khóa để việc tìm kiếm hiệu quả hơn.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Việc thêm “filetype:pdf” giúp thu hẹp kết quả tìm kiếm.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Minh không được phép thay đổi từ khóa khi tìm kiếm trong một buổi học.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Minh đã thực hiện gõ từ khóa “lịch hoạt động Thư viện trường” đúng nên kết quả luôn xuất hiện theo mong muốn.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      },
+      {
+        "id": "tin11_bai7_tf5",
+        "num": 5,
+        "stem": "Trong quá trình thực hiện bài tập tìm hiểu về các địa danh du lịch ở miền Tây Nam Bộ, Hoa cần tìm hình ảnh về chợ nổi Cái Răng có chất lượng tốt để đưa vào bài thuyết trình. Hoa nhập từ khóa “chợ nổi Cái Răng hình ảnh” nhưng kết quả xuất hiện nhiều thông tin chưa phù hợp. Hoa quyết định thay đổi từ khóa thành “hình ảnh chợ nổi Cái Răng filetype:jpg” và tìm kiếm lại. Có các nhận định sau đây:",
+        "items": [
+          {
+            "key": "a",
+            "text": "Hoa đã sử dụng tiêu chí filetype:jpg để thu hẹp kết quả tìm kiếm theo định dạng tệp hình ảnh.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Hoa có thể thay đổi từ khóa tìm kiếm để nhận được kết quả phù hợp hơn với nhu cầu.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Việc thêm filetype:jpg giúp Hoa tìm được tất cả hình ảnh trên Internet và đảm bảo hình ảnh có chất lượng cao.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Hoa không thể sử dụng công cụ tìm kiếm để tìm hình ảnh mà phải truy cập trực tiếp từng trang web.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      }
+    ],
+    "short": []
+  },
+  {
+    "id": "bai9",
+    "shortTitle": "Bài 9",
+    "title": "Bài 9: Giao tiếp an toàn trên Internet",
+    "subtitle": "Ôn tập 5 câu Đúng/Sai (20 nhận định) theo tài liệu Tin học 11.",
+    "type": "quiz",
+    "mcq": [],
+    "tf": [
+      {
+        "id": "tin11_bai9_tf1",
+        "num": 1,
+        "stem": "Internet mang lại nhiều lợi ích nhưng cũng tiềm ẩn nhiều rủi ro nếu chúng ta không biết cách bảo vệ thông tin cá nhân. Dựa trên kiến thức đã học, hãy nhận xét các phát biểu sau đây?",
+        "items": [
+          {
+            "key": "a",
+            "text": "Mật khẩu mạnh nên bao gồm cả chữ hoa, chữ thường, số và ký tự đặc biệt.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Việc chia sẻ thông tin cá nhân trên mạng xã hội là hoàn toàn an toàn nếu tài khoản được đặt ở chế độ riêng tư.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Khi sử dụng Wifi công cộng, việc đăng nhập vào tài khoản ngân hàng là hoàn toàn an toàn.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Nếu bạn nhận được một email yêu cầu cung cấp thông tin ngân hàng từ một địa chỉ lạ, cách xử lý an toàn nhất là liên hệ trực tiếp với ngân hàng để xác minh.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      },
+      {
+        "id": "tin11_bai9_tf2",
+        "num": 2,
+        "stem": "Huy đăng bài nói xấu và bịa đặt thông tin về một người bạn lên mạng xã hội. Sau đó Huy bị yêu cầu làm việc với giáo viên và cơ quan có thẩm quyền của trường. Có các nhận định như sau:",
+        "items": [
+          {
+            "key": "a",
+            "text": "Huy đã vi phạm quy tắc trách nhiệm trong ứng xử số.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Hành vi của Huy vi phạm nguyên tắc tôn trọng và tuân thủ pháp luật.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Vì đăng trên mạng nên Huy không cần chịu trách nhiệm với bài viết của mình.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Hành vi của Huy phù hợp với tự do ngôn luận lành mạnh trên mạng.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      },
+      {
+        "id": "tin11_bai9_tf3",
+        "num": 3,
+        "stem": "Lan nhận được tin nhắn: “Chúc mừng! Bạn được tặng phiếu mua hàng trị giá 2.000.000đ. Hãy bấm vào đường link sau để nhận quà trong 3 phút nữa sẽ hết hạn”. Có các nhận định sau đây:",
+        "items": [
+          {
+            "key": "a",
+            "text": "Đây có thể là chiêu lừa tạo cảm giác cấp bách để nạn nhân không kịp suy nghĩ.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Lan nên bấm vào link ngay để không bỏ lỡ phần quà.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Lan không cần kiểm tra thông tin trên website chính thức của thương hiệu vì tin tưởng.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Yêu cầu nhận quà gấp là dấu hiệu an toàn, không có gì đáng nghi.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      },
+      {
+        "id": "tin11_bai9_tf4",
+        "num": 4,
+        "stem": "Minh nhận được email thông báo: “Tài khoản ngân hàng của bạn sắp bị khóa, vui lòng đăng nhập ngay vào link dưới đây để xác minh”. Có các nhận định sau đây:",
+        "items": [
+          {
+            "key": "a",
+            "text": "Đây có thể là dạng lừa đảo tin xấu nhằm khiến người nhận hoảng sợ.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Minh nên kiểm tra số điện thoại và gọi trực tiếp lên ngân hàng để xác minh.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Minh nên đăng nhập ngay qua link trong email để tránh bị khóa tài khoản.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Email yêu cầu xác minh gấp là luôn đáng tin vì ngân hàng thường làm vậy.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      },
+      {
+        "id": "tin11_bai9_tf5",
+        "num": 5,
+        "stem": "Trong quá trình tham gia một nhóm học tập trên mạng xã hội, Tuấn nhận được lời mời kết bạn từ một tài khoản lạ. Người này tự giới thiệu là nhân viên hỗ trợ kỹ thuật của trường và yêu cầu Tuấn cung cấp mật khẩu tài khoản học tập để kiểm tra, đồng thời gửi một đường link yêu cầu đăng nhập. Tuấn cảm thấy nghi ngờ và hỏi ý kiến giáo viên. Có các nhận định sau đây:",
+        "items": [
+          {
+            "key": "a",
+            "text": "Tuấn không nên cung cấp mật khẩu tài khoản cho người lạ dưới bất kỳ hình thức nào.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Tuấn nên truy cập đường link và nhập mật khẩu để xác minh danh tính người gửi.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Tuấn nên liên hệ trực tiếp với giáo viên hoặc nhà trường qua kênh chính thức để xác minh thông tin.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Nếu người gửi tự giới thiệu là nhân viên nhà trường thì Tuấn có thể tin tưởng và cung cấp thông tin cá nhân.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      }
+    ],
+    "short": []
+  },
+  {
+    "id": "bai10",
+    "shortTitle": "Bài 10",
+    "title": "Bài 10: Lưu trữ dữ liệu và khai thác thông tin phục vụ quản lý",
+    "subtitle": "Ôn tập 15 câu trắc nghiệm ABCD theo tài liệu Tin học 11.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "tin11_bai10_mcq1",
+        "num": 1,
+        "q": "Việc nào sau đây không phải là thao tác cập nhật dữ liệu?",
+        "options": [
+          "Thêm dữ liệu",
+          "Xóa dữ liệu",
+          "Chỉnh sửa dữ liệu",
+          "Tìm kiếm dữ liệu"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai10_mcq2",
+        "num": 2,
+        "q": "Mục đích chính của quản lý thông tin là?",
+        "options": [
+          "Xử lý thông tin để đưa ra các quyết định",
+          "Thu thập thông tin",
+          "Lưu trữ dữ liệu",
+          "Chỉnh sửa dữ liệu"
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai10_mcq3",
+        "num": 3,
+        "q": "Trong một phần mềm quản lý bán hàng, báo cáo doanh thu hàng ngày được tạo từ đâu?",
+        "options": [
+          "Từ dữ liệu nhập vào mỗi ngày.",
+          "Từ thông tin tổng hợp trong cơ sở dữ liệu.",
+          "Từ dữ liệu sao lưu trên đám mây.",
+          "Từ các công thức có sẵn trong phần mềm."
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai10_mcq4",
+        "num": 4,
+        "q": "Khi nhập dữ liệu điểm thi của học sinh vào hệ thống, bạn phát hiện một lỗi nhập sai điểm. Cách xử lý nào là đúng?",
+        "options": [
+          "Xóa toàn bộ dữ liệu và nhập lại từ đầu",
+          "Sử dụng tính năng chỉnh sửa hoặc cập nhật dữ liệu trong CSDL",
+          "Thay đổi trực tiếp trên tệp sao lưu, và lưu dữ liệu,",
+          "Không cần chỉnh sửa, lỗi nhỏ không quan trọng, tự động sửa lỗi."
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai10_mcq5",
+        "num": 5,
+        "q": "Đâu là mục đích chính của việc lưu trữ dữ liệu trong các bài toán quản lí?",
+        "options": [
+          "Giảm dung lượng của hệ thống, giúp hệ thống chạy mượt mà hơn bình thường.",
+          "Lưu lại thông tin để phục vụ các hoạt động truy xuất và khai thác sau này",
+          "Tạo ra nhiều bản sao dữ liệu",
+          "Giúp máy tính chạy nhanh hơn"
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai10_mcq6",
+        "num": 6,
+        "q": "Khi quản lí dữ liệu học sinh, vì sao cần thực hiện thao tác lọc dữ liệu (ví dụ: lọc học sinh có điểm TB dưới 5)?",
+        "options": [
+          "Để tiết kiệm không gian lưu trữ và thời gian sử dụng CSDL",
+          "Để giảm số lượng học sinh trong danh sách",
+          "Để dễ dàng chọn ra nhóm đối tượng cần quan tâm theo tiêu chí cụ thể",
+          "Để dữ liệu không bị trùng lặp"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai10_mcq7",
+        "num": 7,
+        "q": "Tại sao cần phải cập nhật dữ liệu thường xuyên trong các bài toán quản lý?",
+        "options": [
+          "Để dữ liệu luôn được chính xác và phản ánh đúng tình hình thực tế.",
+          "Để tăng khả năng bảo mật.",
+          "Để làm giảm dung lượng dữ liệu lưu trữ.",
+          "Để tăng tính thẩm mỹ của dữ liệu và tính đa dạng."
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai10_mcq8",
+        "num": 8,
+        "q": "Truy xuất dữ liệu là gì?",
+        "options": [
+          "Là quá trình xóa dữ liệu không còn sử dụng.",
+          "Là quá trình tìm kiếm, sắp xếp và lọc dữ liệu theo tiêu chí nhất định.",
+          "Là quá trình sao lưu dữ liệu vào hệ thống đám mây, cần có internet để thực hiện.",
+          "Là quá trình nhập dữ liệu mới vào hệ thống."
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai10_mcq9",
+        "num": 9,
+        "q": "Việc thu thập dữ liệu tự động tại các siêu thị thông qua đầu đọc mã vạch mang lại lợi ích gì?",
+        "options": [
+          "Giảm thời gian thanh toán và tăng hiệu quả bán hàng.",
+          "Tăng số lượng hàng hóa được bán ra, đồng thời tăng thu nhập.",
+          "Giảm chi phí vận chuyển hàng hóa.",
+          "Giảm dung lượng lưu trữ dữ liệu."
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai10_mcq10",
+        "num": 10,
+        "q": "Trong quản lý kết quả học tập của học sinh, dữ liệu nào dưới đây cần được lưu trữ?",
+        "options": [
+          "Điểm đánh giá thường xuyên và giữa kỳ.",
+          "Thời gian học sinh đến lớp.",
+          "Số lượng sách học sinh đã mượn và ngày mượn.",
+          "Thời gian nghỉ của giáo viên."
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai10_mcq11",
+        "num": 11,
+        "q": "Trong các hoạt động quản lý, việc nào dưới đây đòi hỏi phải truy xuất dữ liệu phức tạp?",
+        "options": [
+          "Lập bảng điểm cuối học kỳ cho toàn trường.",
+          "Xóa dữ liệu học sinh đã ra trường.",
+          "Sửa tên học sinh trong danh sách.",
+          "Nhập điểm đánh giá thường xuyên cho học sinh."
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai10_mcq12",
+        "num": 12,
+        "q": "Trong bối cảnh công nghiệp 4.0, thu thập dữ liệu tự động giúp:",
+        "options": [
+          "Giảm bớt việc sử dụng lao động thủ công và tăng năng suất làm việc.",
+          "Tăng khả năng đánh giá và ra quyết định nhờ dữ liệu phong phú.",
+          "Giảm chi phí đầu tư hệ thống.",
+          "Tăng tốc độ xử lý dữ liệu."
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai10_mcq13",
+        "num": 13,
+        "q": "Một cửa hàng điện thoại muốn thống kê mẫu điện thoại bán chạy nhất trong tháng. Hoạt động nào sau đây thuộc truy xuất dữ liệu?",
+        "options": [
+          "Nhập thêm thông tin sản phẩm mới về cửa hàng",
+          "Sửa lại giá bán của một mẫu điện thoại.",
+          "Lọc danh sách các hóa đơn để tìm mẫu được bán nhiều nhất.",
+          "Xóa thông tin những mẫu điện thoại đã ngừng kinh doanh."
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai10_mcq14",
+        "num": 14,
+        "q": "Một giáo viên muốn tìm 3 học sinh có điểm Tin cao nhất để tham gia đội tuyển. Chức năng nào của quản lí dữ liệu giúp thực hiện yêu cầu này?",
+        "options": [
+          "Thu thập dữ liệu (sắp xếp – chọn lọc)",
+          "Cập nhật dữ liệu",
+          "Truy xuất dữ liệu (sắp xếp – chọn lọc)",
+          "Khai thác thông tin (thống kê)"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai10_mcq15",
+        "num": 15,
+        "q": "Một cửa hàng muốn biết số lượng mặt hàng bán chạy nhất trong tháng để lập kế hoạch nhập hàng. Họ cần thực hiện thao tác nào?",
+        "options": [
+          "Chỉ lưu trữ dữ liệu bán hàng",
+          "Chỉ cập nhật dữ liệu khi có giao dịch",
+          "Thống kê và phân tích dữ liệu đã lưu",
+          "Tìm kiếm ngẫu nhiên trong dữ liệu"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      }
+    ],
+    "tf": [],
+    "short": []
+  },
+  {
+    "id": "bai11",
+    "shortTitle": "Bài 11",
+    "title": "Bài 11: Cơ sở dữ liệu",
+    "subtitle": "Ôn tập 15 câu trắc nghiệm ABCD theo tài liệu Tin học 11.",
+    "type": "quiz",
+    "mcq": [
+      {
+        "id": "tin11_bai11_mcq1",
+        "num": 1,
+        "q": "Khi dữ liệu được lưu trữ trên máy tính thì việc lập bảng điểm lớp học từ dữ liệu cơ sở có thể?",
+        "options": [
+          "Thực hiện một cách phức tạp",
+          "Thực hiện một cách khó khăn",
+          "Thực hiện một cách dễ dàng",
+          "Thực hiện một cách không đồng bộ"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai11_mcq2",
+        "num": 2,
+        "q": "Việc lưu trữ dữ liệu không tách rời việc?",
+        "options": [
+          "Xử lý dữ liệu",
+          "Truy xuất dữ liệu trên các trang báo và sách trong thư viện",
+          "Khai thác thông tin nhờ các phần mềm ứng dụng",
+          "Tìm kiếm dữ liệu trên mạng xã hội"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai11_mcq3",
+        "num": 3,
+        "q": "Việc lưu trữ dữ liệu không tách rời việc khai thác thông tin nhờ các phần mềm ứng dụng vì?",
+        "options": [
+          "Xử lý thông tin là mục đích của việc lưu trữ",
+          "Thu thập thông tin là mục đích của việc lưu trữ",
+          "Khai thác thông tin là mục đích của việc lưu trữ",
+          "Truy xuất thông tin là mục đích của việc lưu trữ"
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai11_mcq4",
+        "num": 4,
+        "q": "Cơ sở dữ liệu được lưu trữ:",
+        "options": [
+          "Trên điện thoại hoạc máy tính",
+          "một cách có tổ chức trên hệ thống máy tính",
+          "trên các máy tính được kết nối internet",
+          "Một tập hợp các dữ liệu không có liên quan với nhau"
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai11_mcq5",
+        "num": 5,
+        "q": "Tìm phương án sai. Một số thuộc tính của cơ sở dữ liệu là:",
+        "options": [
+          "Tính cấu trúc",
+          "Tính không dư thừa",
+          "Tính độc lập dữ liệu",
+          "Tính quan hệ dữ liệu"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai11_mcq6",
+        "num": 6,
+        "q": "Các thành phần cần có của phần mềm thường được gọi là?",
+        "options": [
+          "Các thiết bị phần mềm",
+          "Các mô đun phần mềm",
+          "Các thành phần phần mềm",
+          "Các dữ liệu phần mềm"
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai11_mcq7",
+        "num": 7,
+        "q": "Trong CSDL, khi có sự cố trong quá trình cập nhật dữ liệu, tính nhất quán đảm bảo rằng:",
+        "options": [
+          "Dữ liệu vẫn được cập nhật đúng cách, ngay cả khi có sự cố.",
+          "Dữ liệu bị xóa nếu gặp sự cố phần cứng và cả phần mềm.",
+          "Phần mềm sẽ tự động khôi phục dữ liệu.",
+          "Người dùng phải cập nhật lại toàn bộ dữ liệu từ đầu."
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai11_mcq8",
+        "num": 8,
+        "q": "Trong CSDL, khi cập nhật điểm thi cuối kì I cho em Nguyễn Kỳ Duyên có sự nhầm lẫn trong quá trình cập nhật dữ liệu, tính nhất quán đảm bảo rằng:",
+        "options": [
+          "Dữ liệu của em Nguyễn Kỳ Duyên vẫn được cập nhật đúng cách.",
+          "Dữ liệu bị xóa nếu gặp sự cố.",
+          "Phần mềm sẽ tự động khôi phục dữ liệu cho em Nguyễn Kỳ Duyên.",
+          "Người dùng phải cập nhật lại toàn bộ dữ liệu từ đầu."
+        ],
+        "ans": 0,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai11_mcq9",
+        "num": 9,
+        "q": "Tìm phương án SAI. Thành phần cần có của phần mềm lưu trữ dữ liệu điểm?",
+        "options": [
+          "Cập nhật điểm môn học",
+          "Quản lý danh sách lớp học",
+          "Lập bảng điểm lớp học từ dữ liệu điểm môn học",
+          "Xếp loại hạnh kiểm cho học sinh"
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai11_mcq10",
+        "num": 10,
+        "q": "Đâu là ví dụ về CSDL trong thực tế?",
+        "options": [
+          "Một tập hợp các video được lưu trữ trên ổ cứng.",
+          "Hệ thống quản lý điểm số của học sinh trong trường.",
+          "Một bảng tính Excel được lưu trữ trên máy tính.",
+          "Một tài liệu văn bản được lưu trên máy tính."
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai11_mcq11",
+        "num": 11,
+        "q": "Một cửa hàng điện thoại muốn quản lí các sản phẩm gồm: tên điện thoại, dung lượng bộ nhớ, màu sắc, giá bán và mã sản phẩm. Trường nào phù hợp nhất để làm khóa chính?",
+        "options": [
+          "tên điện thoại.",
+          "dung lượng bộ nhớ.",
+          "màu sắc.",
+          "mã sản phẩm."
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai11_mcq12",
+        "num": 12,
+        "q": "Giáo viên chủ nhiệm lớp 12A muốn lập bảng điểm tổng hợp của học sinh từ dữ liệu điểm các môn học đã được lưu trong hệ thống quản lý. Việc này có thể thực hiện như thế nào?",
+        "options": [
+          "Phải nhập lại toàn bộ điểm của học sinh.",
+          "Có thể thực hiện dễ dàng từ dữ liệu đã lưu trữ.",
+          "Chỉ thực hiện được khi có kết nối Internet.",
+          "Phải tạo một cơ sở dữ liệu hoàn toàn mới."
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai11_mcq13",
+        "num": 13,
+        "q": "Một trường học sử dụng phần mềm quản lý học sinh để lưu trữ thông tin cá nhân, điểm số và kết quả học tập. Giáo viên có thể tra cứu và lập báo cáo từ dữ liệu này. Điều đó thể hiện mối quan hệ nào?",
+        "options": [
+          "Lưu trữ dữ liệu luôn tách biệt với khai thác thông tin.",
+          "Lưu trữ dữ liệu không cần phần mềm ứng dụng.",
+          "Lưu trữ dữ liệu gắn liền với việc khai thác thông tin.",
+          "Khai thác thông tin chỉ thực hiện được bằng cách nhập lại dữ liệu."
+        ],
+        "ans": 2,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai11_mcq14",
+        "num": 14,
+        "q": "Nhân viên cửa hàng cập nhật giá bán của một sản phẩm trong cơ sở dữ liệu. Sau khi cập nhật, hệ thống vẫn đảm bảo thông tin về sản phẩm được lưu trữ chính xác và thống nhất. Đây là biểu hiện của tính chất nào?",
+        "options": [
+          "Tính cấu trúc.",
+          "Tính nhất quán.",
+          "Tính không dư thừa.",
+          "Tính độc lập dữ liệu."
+        ],
+        "ans": 1,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      },
+      {
+        "id": "tin11_bai11_mcq15",
+        "num": 15,
+        "q": "Một cửa hàng sách xây dựng cơ sở dữ liệu quản lý sách gồm các thông tin: tên sách, tác giả, thể loại, năm xuất bản và mã sách. Nhân viên cần chọn một trường để phân biệt duy nhất từng cuốn sách. Trường nào phù hợp nhất?",
+        "options": [
+          "Tên sách.",
+          "Tác giả.",
+          "Thể loại.",
+          "Mã sách."
+        ],
+        "ans": 3,
+        "exp": "Đáp án theo tài liệu ôn tập."
+      }
+    ],
+    "tf": [],
+    "short": []
+  },
+  {
+    "id": "bai12",
+    "shortTitle": "Bài 12",
+    "title": "Bài 12: Hệ quản trị CSDL và hệ quản trị cơ sở dữ liệu",
+    "subtitle": "Ôn tập 5 câu Đúng/Sai (20 nhận định) theo tài liệu Tin học 11.",
+    "type": "quiz",
+    "mcq": [],
+    "tf": [
+      {
+        "id": "tin11_bai12_tf1",
+        "num": 1,
+        "stem": "Trong quá trình quản lý dữ liệu của một tổ chức, hệ quản trị cơ sở dữ liệu (DBMS) đóng vai trò quan trọng giúp lưu trữ, truy xuất và bảo vệ dữ liệu. Để hiểu rõ hơn về chức năng và vai trò của DBMS, hãy xem xét các phát biểu sau và cho biết đúng hay sai:",
+        "items": [
+          {
+            "key": "a",
+            "text": "DBMS cho phép nhiều người dùng cùng truy cập và thao tác dữ liệu mà không làm mất tính nhất quán.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Phân quyền truy cập trong DBMS giúp hạn chế người dùng chỉ thực hiện các thao tác được phép.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Việc sao lưu dữ liệu chỉ cần thực hiện khi dữ liệu bị lỗi hoặc mất.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Trong một hệ thống bán vé trực tuyến, nếu hai khách cùng chọn chỗ cuối cùng, DBMS sẽ không thể chọn được khách hàng đặt vé thành công.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      },
+      {
+        "id": "tin11_bai12_tf2",
+        "num": 2,
+        "stem": "Trong các doanh nghiệp hiện nay, việc quản lý dữ liệu khách hàng, sản phẩm và giao dịch thường được thực hiện thông qua các hệ quản trị cơ sở dữ liệu (DBMS). Có các nhận định sau về DBMS:",
+        "items": [          {
+            "key": "a",
+            "text": "DBMS cho phép nhiều nhân viên cùng truy cập và cập nhật dữ liệu khách hàng mà không làm mất tính nhất quán.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Hệ thống DBMS có thể phân quyền truy cập, giúp mỗi nhân viên thực hiện được tất cả các thao tác có trong hệ thống.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Sao lưu dữ liệu cần thực hiện thường xuyên để tránh hệ thống gặp sự cố hoặc dữ liệu bị mất.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Trong một hệ thống bán hàng trực tuyến, nếu hai khách hàng cùng đặt món hàng cuối cùng, DBMS sẽ đảm bảo chỉ một khách hàng được xác nhận đặt thành công.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      },
+      {
+        "id": "tin11_bai12_tf3",
+        "num": 3,
+        "stem": "Trường THPT A sử dụng một hệ thống quản lý học sinh để lưu điểm, thông tin cá nhân và kết quả xét tuyển. Hệ thống này cho phép giáo viên và nhân viên nhập dữ liệu, học sinh tra cứu thông tin điểm học tập qua mạng. Hãy đánh giá các nhận định sau:",
+        "items": [
+          {
+            "key": "a",
+            "text": "Hệ QTCSDL là phần mềm giúp lưu trữ, cập nhật, truy xuất và bảo mật dữ liệu của CSDL.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Hệ CSDL chỉ bao gồm cơ sở dữ liệu, không cần phần mềm ứng dụng hay hệ QTCSDL.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Nếu không có phần mềm ứng dụng CSDL, người dùng vẫn có thể khai thác CSDL một cách thuận tiện.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Hệ thống quản lý học sinh có thể là một ví dụ về hệ CSDL phân tán nếu dữ liệu từng lớp hoặc từng trường được lưu trên các máy chủ riêng.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      },
+      {
+        "id": "tin11_bai12_tf4",
+        "num": 4,
+        "stem": "Một công ty bán hàng trực tuyến có kho dữ liệu về sản phẩm và đơn hàng. Toàn bộ dữ liệu được lưu trên một máy chủ trung tâm và nhân viên từ các chi nhánh truy cập dữ liệu qua mạng. Hãy đánh giá các nhận định sau:",
+        "items": [
+          {
+            "key": "a",
+            "text": "Hệ thống trên là ví dụ điển hình của CSDL tập trung.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Ưu điểm của CSDL tập trung là dễ bảo mật và đảm bảo tính nhất quán dữ liệu.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Nếu công ty muốn lưu dữ liệu trên nhiều chi nhánh và truy cập đồng bộ, họ chỉ cần mở rộng mạng lưới của hệ CSDL tập trung thì có thể lưu dữ liệu ở nhiều máy được.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Trong CSDL tập trung, dữ liệu được tự động chia ra nhiều máy tính trên mạng để tối ưu tốc độ truy xuất.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      },
+      {
+        "id": "tin11_bai12_tf5",
+        "num": 5,
+        "stem": "Một bệnh viện triển khai hệ thống quản lý hồ sơ bệnh nhân bằng máy tính. Hệ thống cho phép bác sĩ xem kết quả khám bệnh, nhân viên tiếp nhận cập nhật thông tin bệnh nhân và người quản lý kiểm soát quyền truy cập dữ liệu. Toàn bộ dữ liệu được lưu trữ trên một máy chủ trung tâm. Hãy đánh giá các nhận định sau đây là Đúng hay Sai?",
+        "items": [
+          {
+            "key": "a",
+            "text": "Hệ quản trị cơ sở dữ liệu giúp bệnh viện lưu trữ, cập nhật và truy xuất thông tin bệnh nhân một cách thuận tiện.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "b",
+            "text": "Việc phân quyền truy cập giúp ngăn chặn nhân viên không có nhiệm vụ xem hoặc chỉnh sửa những thông tin không được phép.",
+            "ans": true,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "c",
+            "text": "Vì dữ liệu được lưu trên máy chủ trung tâm nên bệnh viện không cần thực hiện sao lưu dữ liệu định kỳ.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          },
+          {
+            "key": "d",
+            "text": "Hệ thống trên là ví dụ về cơ sở dữ liệu phân tán vì nhiều nhân viên có thể truy cập dữ liệu từ các máy tính khác nhau.",
+            "ans": false,
+            "exp": "Đáp án theo tài liệu ôn tập."
+          }
+        ]
+      }
+    ],
+    "short": []
+  }
+];
+
+    /**
+     * =========================================================================
+     * QUẢN LÝ TRẠNG THÁI & LƯU TIẾN ĐỘ CỤC BỘ (localStorage)
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'tin11_hk1_state_v1';
+
+    let state = {
+      currentLessonId: 'bai1',
+      answers: {},       // { questionId: value }
+      submitted: {},     // { lessonId: boolean }
+      showAllAns: {},    // { lessonId: boolean }
+      revealedQ: {},     // { questionId: boolean }
+      theoryOpen: {},    // { cardId: boolean }
+      theoryDone: {}     // { cardId: boolean }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (err) {
+        console.warn('Không thể đọc dữ liệu lưu cục bộ:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Không thể lưu dữ liệu cục bộ:', err);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * HỖ TRỢ CHUẨN HÓA ĐÁP ÁN TRẢ LỜI NGẮN & TÍNH ĐIỂM
+     * =========================================================================
+     */
+    function normalizeNumberInput(str) {
+      if (str === undefined || str === null) return '';
+      return String(str)
+        .trim()
+        .replace(/\s+/g, '')
+        .replace(/−/g, '-')
+        .replace(/,/g, '.');
+    }
+
+    function isShortAnswerCorrect(userVal, correctVal) {
+      const u = normalizeNumberInput(userVal);
+      const c = normalizeNumberInput(correctVal);
+      if (!u) return false;
+      const uNum = Number(u);
+      const cNum = Number(c);
+      if (!Number.isNaN(uNum) && !Number.isNaN(cNum)) {
+        return Math.abs(uNum - cNum) < 1e-6;
+      }
+      return u.toLowerCase() === c.toLowerCase();
+    }
+
+    function calculateLessonScore(lesson) {
+      if (lesson.type !== 'quiz') return null;
+      let earned = 0;
+      let maxPts = 0;
+      let mcqCorrect = 0;
+      let tfItemCorrect = 0;
+      let tfItemTotal = 0;
+      let shortCorrect = 0;
+      let answeredCount = 0;
+      let totalItems = 0;
+
+      // Phần I: Trắc nghiệm 4 phương án (0,25 điểm/câu)
+      lesson.mcq.forEach((item) => {
+        maxPts += 0.25;
+        totalItems += 1;
+        const userAns = state.answers[item.id];
+        if (userAns !== undefined && userAns !== null) {
+          answeredCount += 1;
+          if (userAns === item.ans) {
+            earned += 0.25;
+            mcqCorrect += 1;
+          }
+        }
+      });
+
+      // Phần II: Trắc nghiệm Đúng/Sai (0,25 điểm/ý đúng)
+      lesson.tf.forEach((q) => {
+        q.items.forEach((sub) => {
+          maxPts += 0.25;
+          tfItemTotal += 1;
+          totalItems += 1;
+          const key = `${q.id}_${sub.key}`;
+          const userAns = state.answers[key];
+          if (userAns !== undefined && userAns !== null) {
+            answeredCount += 1;
+            if (userAns === sub.ans) {
+              earned += 0.25;
+              tfItemCorrect += 1;
+            }
+          }
+        });
+      });
+
+      // Phần III: Trắc nghiệm trả lời ngắn (0,5 điểm/câu)
+      lesson.short.forEach((item) => {
+        maxPts += 0.5;
+        totalItems += 1;
+        const userAns = state.answers[item.id];
+        if (userAns !== undefined && String(userAns).trim() !== '') {
+          answeredCount += 1;
+          if (isShortAnswerCorrect(userAns, item.ans)) {
+            earned += 0.5;
+            shortCorrect += 1;
+          }
+        }
+      });
+
+      const scale10 = maxPts > 0 ? (earned / maxPts) * 10 : 0;
+
+      return {
+        earned,
+        maxPts,
+        scale10,
+        mcqCorrect,
+        mcqTotal: lesson.mcq.length,
+        tfItemCorrect,
+        tfItemTotal,
+        shortCorrect,
+        shortTotal: lesson.short.length,
+        answeredCount,
+        totalItems
+      };
+    }
+
+    /**
+     * =========================================================================
+     * GIAO DIỆN THÔNG BÁO (TOAST & MODAL)
+     * =========================================================================
+     */
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2400);
+    }
+
+    let modalCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      modalCallback = onConfirm;
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+      modalCallback = null;
+    }
+
+    document.getElementById('modalCancelBtn').addEventListener('click', closeConfirmModal);
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') closeConfirmModal();
+    });
+    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+      const cb = modalCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    });
+
+    /**
+     * =========================================================================
+     * HIỂN THỊ GIAO DIỆN CHÍNH
+     * =========================================================================
+     */
+    function getCurrentLesson() {
+      return LESSONS.find((l) => l.id === state.currentLessonId) || LESSONS[0];
+    }
+
+    function updateOverallProgress() {
+      const quizLessons = LESSONS.filter((l) => l.type === 'quiz');
+      const doneCount = quizLessons.filter((l) => state.submitted[l.id]).length;
+      const pct = Math.round((doneCount / quizLessons.length) * 100);
+      document.getElementById('overallProgressText').textContent = `${doneCount}/${quizLessons.length} bài đã nộp`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('lessonTabs');
+      container.innerHTML = LESSONS.map((lesson) => {
+        const isActive = lesson.id === state.currentLessonId;
+        const isDone = lesson.type === 'quiz'
+          ? Boolean(state.submitted[lesson.id])
+          : lesson.cards.every((c) => state.theoryDone[c.id]);
+
+        const baseCls = isActive
+          ? 'bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-600/20'
+          : 'bg-slate-100 text-slate-700 hover:bg-slate-200';
+
+        return `
+          <button
+            type="button"
+            data-lesson-id="${lesson.id}"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 whitespace-nowrap active:scale-95 ${baseCls}"
+          >
+            <span>${lesson.shortTitle}</span>
+            ${isDone ? `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full ${isActive ? 'bg-white/25 text-white' : 'bg-emerald-100 text-emerald-700'} text-[10px] font-bold">✓</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button[data-lesson-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.currentLessonId = btn.dataset.lessonId;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderLessonBanner(lesson) {
+      const banner = document.getElementById('lessonBanner');
+      if (lesson.type === 'theory') {
+        const doneCards = lesson.cards.filter((c) => state.theoryDone[c.id]).length;
+        banner.innerHTML = `
+          <div class="bg-gradient-to-br from-indigo-600 to-blue-600 text-white rounded-2xl p-4 sm:p-5 shadow-md">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-semibold mb-2">
+                  Tự luận trọng tâm
+                </span>
+                <h2 class="text-lg sm:text-xl font-extrabold leading-snug">${esc(lesson.title)}</h2>
+                <p class="text-xs sm:text-sm text-indigo-100 mt-1">${esc(lesson.subtitle)}</p>
+              </div>
+              <div class="shrink-0 bg-white/15 rounded-xl px-3 py-2 text-center">
+                <div class="text-lg font-extrabold">${doneCards}/${lesson.cards.length}</div>
+                <div class="text-[10px] uppercase tracking-wide text-indigo-100">Đã thuộc</div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const stats = calculateLessonScore(lesson);
+      const isSubmitted = Boolean(state.submitted[lesson.id]);
+      const showAll = Boolean(state.showAllAns[lesson.id]);
+
+      let scoreCardHtml = '';
+      if (isSubmitted) {
+        const scoreStr = stats.scale10.toFixed(2).replace('.', ',');
+        const earnedStr = stats.earned.toFixed(2).replace('.', ',');
+        const maxStr = stats.maxPts.toFixed(2).replace('.', ',');
+        let badgeText = 'Cần ôn thêm';
+        let badgeColor = 'bg-rose-100 text-rose-700';
+        if (stats.scale10 >= 8) {
+          badgeText = 'Xuất sắc!';
+          badgeColor = 'bg-emerald-100 text-emerald-700';
+        } else if (stats.scale10 >= 6.5) {
+          badgeText = 'Khá tốt!';
+          badgeColor = 'bg-amber-100 text-amber-700';
+        }
+
+        scoreCardHtml = `
+          <div class="mt-3 bg-white rounded-2xl p-4 border-2 border-indigo-200 shadow-sm animate-fade">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Kết quả bài làm</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeColor}">${badgeText}</span>
+                </div>
+                <div class="mt-1 flex items-baseline gap-2">
+                  <span class="text-3xl font-extrabold text-indigo-700">${scoreStr}</span>
+                  <span class="text-sm font-semibold text-slate-500">/ 10 điểm</span>
+                  <span class="text-xs text-slate-400">(${earnedStr}/${maxStr}đ gốc)</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-center w-full sm:w-auto">
+                <div class="bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-100">
+                  <div class="text-xs text-slate-500">ABCD</div>
+                  <div class="text-sm font-extrabold text-slate-800">${stats.mcqCorrect}/${stats.mcqTotal}</div>
+                </div>
+                <div class="bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-100">
+                  <div class="text-xs text-slate-500">Đúng/Sai</div>
+                  <div class="text-sm font-extrabold text-slate-800">${stats.tfItemCorrect}/${stats.tfItemTotal} ý</div>
+                </div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-500 mt-3 pt-2.5 border-t border-slate-100">
+              Đáp án và hướng dẫn giải (nếu có trong tài liệu) đã được mở khóa ngay dưới mỗi câu hỏi bên dưới.
+            </p>
+          </div>
+        `;
+      }
+
+      banner.innerHTML = `
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
+              ${lesson.mcq.length} câu ABCD • ${lesson.tf.length} câu Đúng/Sai
+            </span>
+            <span class="text-xs font-semibold ${stats.answeredCount === stats.totalItems ? 'text-emerald-600' : 'text-slate-500'}">
+              Đã làm: ${stats.answeredCount}/${stats.totalItems} mục
+            </span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${esc(lesson.title)}</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">${esc(lesson.subtitle)}</p>
+          ${showAll && !isSubmitted ? `
+            <div class="mt-3 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium flex items-center justify-between gap-2">
+              <span>Đang bật chế độ <strong>Xem đáp án cả bài</strong>. Bạn vẫn có thể làm bài hoặc ẩn đáp án ở thanh dưới.</span>
+            </div>
+          ` : ''}
+        </div>
+        ${scoreCardHtml}
+      `;
+    }
+
+    function renderQuizContent(lesson) {
+      const container = document.getElementById('lessonContent');
+      const isSubmitted = Boolean(state.submitted[lesson.id]);
+      const showAll = Boolean(state.showAllAns[lesson.id]);
+      const letters = ['A', 'B', 'C', 'D'];
+      let html = '';
+
+      // PHẦN I: TRẮC NGHIỆM 4 PHƯƠNG ÁN
+      if (lesson.mcq.length) {
+        html += `
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">PHẦN I</span>
+                Trắc nghiệm 4 phương án
+              </h3>
+              <span class="text-xs text-slate-500 font-medium">0,25 đ/câu</span>
+            </div>
+        `;
+
+        lesson.mcq.forEach((item, idx) => {
+          const userAns = state.answers[item.id];
+          const reveal = isSubmitted || showAll || Boolean(state.revealedQ[item.id]);
+          const optionsHtml = item.options.map((opt, optIdx) => {
+            const isSelected = userAns === optIdx;
+            const isCorrect = optIdx === item.ans;
+            let optCls = 'bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/40';
+            let badgeCls = 'bg-white border-slate-300 text-slate-600';
+            if (reveal) {
+              if (isCorrect) {
+                optCls = 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-1 ring-emerald-500/30';
+                badgeCls = 'bg-emerald-600 border-emerald-600 text-white';
+              } else if (isSelected && !isCorrect) {
+                optCls = 'bg-rose-50 border-rose-400 text-rose-900';
+                badgeCls = 'bg-rose-500 border-rose-500 text-white';
+              }
+            } else if (isSelected) {
+              optCls = 'bg-indigo-50 border-indigo-600 text-indigo-950 ring-1 ring-indigo-600/20';
+              badgeCls = 'bg-indigo-600 border-indigo-600 text-white';
+            }
+            return `
+              <button type="button" data-mcq-id="${item.id}" data-opt-idx="${optIdx}"
+                class="w-full text-left p-3 rounded-xl border transition flex items-start gap-2.5 active:scale-[0.99] ${optCls}">
+                <span class="shrink-0 w-6 h-6 rounded-lg border text-xs font-bold flex items-center justify-center mt-0.5 ${badgeCls}">${letters[optIdx]}</span>
+                <span class="text-sm leading-relaxed flex-1">${esc(opt)}</span>
+              </button>
+            `;
+          }).join('');
+
+          let statusTag = '';
+          if (reveal) {
+            if (userAns === item.ans) {
+              statusTag = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Chính xác</span>`;
+            } else if (userAns !== undefined) {
+              statusTag = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Chưa đúng</span>`;
+            } else {
+              statusTag = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Đáp án: ${letters[item.ans]}</span>`;
+            }
+          }
+
+          html += `
+            <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="text-sm sm:text-[15px] font-medium text-slate-900 leading-relaxed">
+                  <span class="font-extrabold text-indigo-700 mr-1">Câu ${item.num ?? (idx + 1)}:</span>${esc(item.q)}
+                </div>
+                <div class="shrink-0">${statusTag}</div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optionsHtml}</div>
+              ${!(isSubmitted || showAll) ? `
+                <div class="mt-3 flex items-center justify-end">
+                  <button type="button" data-reveal-q="${item.id}"
+                    class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 transition">
+                    ${reveal ? 'Ẩn lời giải câu này' : 'Xem đáp án câu này'}
+                  </button>
+                </div>
+              ` : ''}
+              ${reveal ? `
+                <div class="mt-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm text-slate-700 leading-relaxed animate-fade">
+                  <span class="font-bold text-emerald-800">Đáp án đúng: ${letters[item.ans]}.</span>${item.exp ? ` ${esc(item.exp)}` : ''}
+                </div>
+              ` : ''}
+            </article>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      // PHẦN II: TRẮC NGHIỆM ĐÚNG / SAI
+      if (lesson.tf.length) {
+        html += `
+          <div class="space-y-3.5 pt-2">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-700 text-xs font-bold">PHẦN II</span>
+                Trắc nghiệm Đúng / Sai
+              </h3>
+              <span class="text-xs text-slate-500 font-medium">0,25 đ/ý đúng</span>
+            </div>
+        `;
+
+        lesson.tf.forEach((q, qIdx) => {
+          const reveal = isSubmitted || showAll || Boolean(state.revealedQ[q.id]);
+          const subHtml = q.items.map((sub) => {
+            const ansKey = `${q.id}_${sub.key}`;
+            const userVal = state.answers[ansKey];
+            const getBtnCls = (btnVal) => {
+              const selected = userVal === btnVal;
+              if (reveal) {
+                if (sub.ans === btnVal) return 'bg-emerald-600 text-white border-emerald-600 shadow-xs';
+                if (selected && sub.ans !== btnVal) return 'bg-rose-500 text-white border-rose-500';
+                return 'bg-white text-slate-400 border-slate-200';
+              }
+              if (selected) return btnVal
+                ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                : 'bg-slate-800 text-white border-slate-800 shadow-xs';
+              return 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50';
+            };
+            return `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <p class="text-sm text-slate-800 leading-relaxed flex-1">
+                    <span class="font-extrabold text-sky-700 mr-1">${sub.key})</span>${esc(sub.text)}
+                  </p>
+                  <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                    <button type="button" data-tf-key="${ansKey}" data-tf-val="true"
+                      class="px-3.5 py-2 rounded-xl border text-xs font-bold transition active:scale-95 min-w-[68px] ${getBtnCls(true)}">Đúng</button>
+                    <button type="button" data-tf-key="${ansKey}" data-tf-val="false"
+                      class="px-3.5 py-2 rounded-xl border text-xs font-bold transition active:scale-95 min-w-[68px] ${getBtnCls(false)}">Sai</button>
+                  </div>
+                </div>
+                ${reveal ? `
+                  <div class="mt-2.5 pt-2 border-t border-slate-200 text-xs text-slate-600 leading-relaxed animate-fade">
+                    <span class="font-bold ${sub.ans ? 'text-emerald-700' : 'text-rose-700'}">[${sub.ans ? 'ĐÚNG' : 'SAI'}]</span>
+                    ${esc(sub.exp)}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('');
+
+          html += `
+            <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <div class="text-sm sm:text-[15px] font-medium text-slate-900 leading-relaxed mb-3">
+                <span class="font-extrabold text-sky-700 mr-1">Câu ${q.num ?? (qIdx + 1)}:</span>${esc(q.stem)}
+              </div>
+              <div class="space-y-2.5">${subHtml}</div>
+              ${!(isSubmitted || showAll) ? `
+                <div class="mt-3 flex items-center justify-end">
+                  <button type="button" data-reveal-q="${q.id}"
+                    class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 transition">
+                    ${reveal ? 'Ẩn lời giải câu này' : 'Xem đáp án câu này'}
+                  </button>
+                </div>
+              ` : ''}
+            </article>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      // PHẦN III: TRẢ LỜI NGẮN (được giữ tương thích với bộ máy chấm điểm của file mẫu)
+      if (lesson.short.length) {
+        html += `
+          <div class="space-y-3.5 pt-2">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-violet-100 text-violet-700 text-xs font-bold">PHẦN III</span>
+                Trắc nghiệm Trả lời ngắn
+              </h3>
+              <span class="text-xs text-slate-500 font-medium">0,5 đ/câu</span>
+            </div>
+        `;
+        lesson.short.forEach((item, idx) => {
+          const userVal = state.answers[item.id] ?? '';
+          const reveal = isSubmitted || showAll || Boolean(state.revealedQ[item.id]);
+          const isCorrect = isShortAnswerCorrect(userVal, item.ans);
+          let inputBorder = 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/20 bg-white';
+          if (reveal) inputBorder = isCorrect
+            ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
+            : 'border-rose-300 bg-rose-50 text-rose-900';
+          html += `
+            <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <div class="text-sm sm:text-[15px] font-medium text-slate-900 leading-relaxed mb-3">
+                <span class="font-extrabold text-violet-700 mr-1">Câu ${item.num ?? (idx + 1)}:</span>${esc(item.q)}
+              </div>
+              <div class="flex items-center gap-2 max-w-xs">
+                <input type="text" inputmode="decimal" autocomplete="off" placeholder="Nhập đáp số..."
+                  value="${esc(userVal)}" data-short-id="${item.id}"
+                  class="w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold outline-none focus:ring-4 transition ${inputBorder}" />
+                <span class="shrink-0 px-3 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200">${esc(item.unit)}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1.5">Có thể nhập dấu phẩy (,) hoặc dấu chấm (.) cho số thập phân.</p>
+              ${reveal ? `<div class="mt-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm text-slate-700 leading-relaxed">Đáp số đúng: ${esc(item.ans)} ${esc(item.unit)}. ${esc(item.exp)}</div>` : ''}
+            </article>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+      attachQuizListeners(lesson);
+    }
+
+
+    function renderTheoryContent(lesson) {
+      const container = document.getElementById('lessonContent');
+      container.innerHTML = lesson.cards.map((card) => {
+        const isOpen = Boolean(state.theoryOpen[card.id]);
+        const isDone = Boolean(state.theoryDone[card.id]);
+        return `
+          <article class="bg-white rounded-2xl border ${isDone ? 'border-emerald-300' : 'border-slate-200'} shadow-xs overflow-hidden">
+            <button
+              type="button"
+              data-theory-toggle="${card.id}"
+              class="w-full text-left p-4 flex items-start justify-between gap-3 hover:bg-slate-50 transition"
+            >
+              <div class="text-sm sm:text-[15px] font-bold text-slate-900 leading-relaxed flex-1">
+                ${card.q}
+              </div>
+              <span class="shrink-0 w-7 h-7 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-sm font-bold transition-transform ${isOpen ? 'rotate-180' : ''}">
+                ▾
+              </span>
+            </button>
+
+            ${isOpen ? `
+              <div class="px-4 pb-4 pt-2 border-t border-slate-100 bg-slate-50/60 animate-fade">
+                <div class="text-xs font-bold uppercase tracking-wide text-indigo-600 mb-2">Hướng dẫn trả lời</div>
+                ${card.a}
+                <div class="mt-4 pt-3 border-t border-slate-200/80 flex justify-end">
+                  <button
+                    type="button"
+                    data-theory-done="${card.id}"
+                    class="px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95 ${isDone ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700 hover:bg-emerald-50 hover:border-emerald-400'}"
+                  >
+                    ${isDone ? '✓ Đã thuộc câu này' : 'Đánh dấu đã thuộc'}
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <div class="px-4 pb-3 flex items-center justify-between">
+                <span class="text-xs text-slate-400">Chạm vào câu hỏi để xem đáp án gợi ý</span>
+                ${isDone ? `<span class="text-[11px] font-bold text-emerald-600">✓ Đã thuộc</span>` : ''}
+              </div>
+            `}
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-theory-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.theoryToggle;
+          state.theoryOpen[id] = !state.theoryOpen[id];
+          saveState();
+          renderTheoryContent(lesson);
+        });
+      });
+
+      container.querySelectorAll('[data-theory-done]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.theoryDone;
+          state.theoryDone[id] = !state.theoryDone[id];
+          saveState();
+          renderTabs();
+          renderLessonBanner(lesson);
+          renderTheoryContent(lesson);
+        });
+      });
+    }
+
+    function attachQuizListeners(lesson) {
+      const container = document.getElementById('lessonContent');
+
+      // Chọn đáp án Trắc nghiệm 4 phương án
+      container.querySelectorAll('button[data-mcq-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const qId = btn.dataset.mcqId;
+          const optIdx = Number(btn.dataset.optIdx);
+          state.answers[qId] = optIdx;
+          saveState();
+          renderLessonBanner(lesson);
+          renderQuizContent(lesson);
+        });
+      });
+
+      // Chọn Đúng / Sai
+      container.querySelectorAll('button[data-tf-key]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.tfKey;
+          const val = btn.dataset.tfVal === 'true';
+          state.answers[key] = val;
+          saveState();
+          renderLessonBanner(lesson);
+          renderQuizContent(lesson);
+        });
+      });
+
+      // Nhập Trả lời ngắn (không render lại toàn bộ khi đang gõ để tránh mất focus trên mobile)
+      container.querySelectorAll('input[data-short-id]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const id = inp.dataset.shortId;
+          state.answers[id] = inp.value;
+          saveState();
+          renderLessonBanner(lesson);
+        });
+      });
+
+      // Nút Xem/Ẩn đáp án cho từng câu riêng lẻ
+      container.querySelectorAll('button[data-reveal-q]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.revealQ;
+          state.revealedQ[id] = !state.revealedQ[id];
+          saveState();
+          renderQuizContent(lesson);
+        });
+      });
+    }
+
+    function renderLessonNavFooter(lesson) {
+      const idx = LESSONS.findIndex((l) => l.id === lesson.id);
+      const prev = idx > 0 ? LESSONS[idx - 1] : null;
+      const next = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
+      const footer = document.getElementById('lessonNavFooter');
+
+      footer.innerHTML = `
+        <div>
+          ${prev ? `
+            <button type="button" data-jump="${prev.id}" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-100 active:scale-95 transition">
+              ← ${prev.shortTitle}
+            </button>
+          ` : ''}
+        </div>
+        <div>
+          ${next ? `
+            <button type="button" data-jump="${next.id}" class="px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs sm:text-sm font-bold hover:bg-indigo-100 active:scale-95 transition">
+              Tiếp: ${next.shortTitle} →
+            </button>
+          ` : ''}
+        </div>
+      `;
+
+      footer.querySelectorAll('button[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.currentLessonId = btn.dataset.jump;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderBottomActionBar(lesson) {
+      const bar = document.getElementById('actionBarInner');
+
+      if (lesson.type === 'theory') {
+        const allOpen = lesson.cards.every((c) => state.theoryOpen[c.id]);
+        bar.innerHTML = `
+          <button id="toggleAllTheoryBtn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
+            ${allOpen ? 'Thu gọn tất cả câu trả lời' : 'Mở xem tất cả đáp án lý thuyết'}
+          </button>
+        `;
+        document.getElementById('toggleAllTheoryBtn').addEventListener('click', () => {
+          const target = !allOpen;
+          lesson.cards.forEach((c) => {
+            state.theoryOpen[c.id] = target;
+          });
+          saveState();
+          renderTheoryContent(lesson);
+          renderBottomActionBar(lesson);
+        });
+        return;
+      }
+
+      const isSubmitted = Boolean(state.submitted[lesson.id]);
+      const showAll = Boolean(state.showAllAns[lesson.id]);
+
+      bar.innerHTML = `
+        <button
+          id="resetLessonBtn"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold active:scale-95 transition shrink-0"
+          title="Xóa bài làm để làm lại"
+        >
+          Làm lại
+        </button>
+
+        <button
+          id="toggleShowAllBtn"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold active:scale-95 transition shrink-0 ${showAll ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-white border-indigo-200 text-indigo-700 hover:bg-indigo-50'}"
+        >
+          ${showAll ? 'Ẩn đáp án' : 'Xem đáp án'}
+        </button>
+
+        <button
+          id="submitLessonBtn"
+          type="button"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm active:scale-[0.98] transition"
+        >
+          ${isSubmitted ? 'Chấm lại điểm' : 'Nộp bài & Chấm điểm'}
+        </button>
+      `;
+
+      // Nút Nộp bài & Chấm điểm
+      document.getElementById('submitLessonBtn').addEventListener('click', () => {
+        const stats = calculateLessonScore(lesson);
+        const doSubmit = () => {
+          state.submitted[lesson.id] = true;
+          state.showAllAns[lesson.id] = true;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast(`Đã chấm xong ${lesson.shortTitle}: ${stats.scale10.toFixed(2).replace('.', ',')} / 10 điểm!`);
+        };
+
+        if (!isSubmitted && stats.answeredCount < stats.totalItems) {
+          openConfirmModal(
+            'Bạn chưa làm hết các câu hỏi',
+            `Bạn mới hoàn thành ${stats.answeredCount}/${stats.totalItems} mục của ${lesson.shortTitle}. Bạn vẫn muốn nộp bài để chấm điểm và xem đáp án ngay chứ?`,
+            doSubmit
+          );
+        } else {
+          doSubmit();
+        }
+      });
+
+      // Nút Xem / Ẩn đáp án toàn bài
+      document.getElementById('toggleShowAllBtn').addEventListener('click', () => {
+        if (isSubmitted && showAll) {
+          state.submitted[lesson.id] = false;
+          state.showAllAns[lesson.id] = false;
+        } else {
+          state.showAllAns[lesson.id] = !showAll;
+        }
+        saveState();
+        renderApp();
+        showToast(state.showAllAns[lesson.id] ? 'Đã mở đáp án & lời giải toàn bài.' : 'Đã ẩn đáp án bài này.');
+      });
+
+      // Nút Làm lại bài hiện tại
+      document.getElementById('resetLessonBtn').addEventListener('click', () => {
+        openConfirmModal(
+          `Làm lại ${lesson.shortTitle}?`,
+          'Toàn bộ lựa chọn và kết quả của bài này sẽ được xóa để bạn luyện tập lại từ đầu.',
+          () => {
+            lesson.mcq.forEach((item) => {
+              delete state.answers[item.id];
+              delete state.revealedQ[item.id];
+            });
+            lesson.tf.forEach((q) => {
+              delete state.revealedQ[q.id];
+              q.items.forEach((sub) => {
+                delete state.answers[`${q.id}_${sub.key}`];
+              });
+            });
+            lesson.short.forEach((item) => {
+              delete state.answers[item.id];
+              delete state.revealedQ[item.id];
+            });
+            state.submitted[lesson.id] = false;
+            state.showAllAns[lesson.id] = false;
+            saveState();
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Đã làm mới ${lesson.shortTitle}.`);
+          }
+        );
+      });
+    }
+
+    function renderApp() {
+      const lesson = getCurrentLesson();
+      updateOverallProgress();
+      renderTabs();
+      renderLessonBanner(lesson);
+      if (lesson.type === 'theory') {
+        renderTheoryContent(lesson);
+      } else {
+        renderQuizContent(lesson);
+      }
+      renderLessonNavFooter(lesson);
+      renderBottomActionBar(lesson);
+    }
+
+    // Khởi tạo ứng dụng khi tải xong trang
+    function applyTheme(isDark, persist = true) {
+      document.documentElement.classList.toggle('dark-mode', Boolean(isDark));
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) {
+        btn.textContent = isDark ? '☀️' : '🌙';
+        btn.setAttribute('aria-pressed', String(Boolean(isDark)));
+        btn.setAttribute('aria-label', isDark ? 'Tắt chế độ tối' : 'Bật chế độ tối');
+        btn.title = isDark ? 'Tắt chế độ tối' : 'Bật chế độ tối';
+      }
+      if (persist) {
+        try { localStorage.setItem('tin11_dark_mode_v1', String(Boolean(isDark))); } catch (err) {}
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedDarkMode = document.documentElement.classList.contains('dark-mode');
+      applyTheme(savedDarkMode, false);
+      document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+        applyTheme(!document.documentElement.classList.contains('dark-mode'));
+      });
+      loadState();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
