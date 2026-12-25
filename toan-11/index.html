@@ -997,4 +997,193 @@
     function renderLessonNavFooter(lesson) {
       const idx = LESSONS.findIndex((l) => l.id === lesson.id);
       const prev = idx > 0 ? LESSONS[idx - 1] : null;
-      const next = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
+      const next = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;      const footer = document.getElementById('lessonNavFooter');
+
+      footer.innerHTML = `
+        <div>
+          ${prev ? `
+            <button type="button" data-jump="${prev.id}" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-100 active:scale-95 transition">
+              ← ${prev.shortTitle}
+            </button>
+          ` : ''}
+        </div>
+        <div>
+          ${next ? `
+            <button type="button" data-jump="${next.id}" class="px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs sm:text-sm font-bold hover:bg-indigo-100 active:scale-95 transition">
+              Tiếp: ${next.shortTitle} →
+            </button>
+          ` : ''}
+        </div>
+      `;
+
+      footer.querySelectorAll('button[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.currentLessonId = btn.dataset.jump;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderBottomActionBar(lesson) {
+      const bar = document.getElementById('actionBarInner');
+
+      if (lesson.type === 'theory') {
+        const allOpen = lesson.cards.every((c) => state.theoryOpen[c.id]);
+        bar.innerHTML = `
+          <button id="toggleAllTheoryBtn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
+            ${allOpen ? 'Thu gọn tất cả câu trả lời' : 'Mở xem tất cả đáp án lý thuyết'}
+          </button>
+        `;
+        document.getElementById('toggleAllTheoryBtn').addEventListener('click', () => {
+          const target = !allOpen;
+          lesson.cards.forEach((c) => {
+            state.theoryOpen[c.id] = target;
+          });
+          saveState();
+          renderTheoryContent(lesson);
+          renderBottomActionBar(lesson);
+        });
+        return;
+      }
+
+      const isSubmitted = Boolean(state.submitted[lesson.id]);
+      const showAll = Boolean(state.showAllAns[lesson.id]);
+
+      bar.innerHTML = `
+        <button
+          id="resetLessonBtn"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold active:scale-95 transition shrink-0"
+          title="Xóa bài làm để làm lại"
+        >
+          Làm lại
+        </button>
+
+        <button
+          id="toggleShowAllBtn"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold active:scale-95 transition shrink-0 ${showAll ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-white border-indigo-200 text-indigo-700 hover:bg-indigo-50'}"
+        >
+          ${showAll ? 'Ẩn đáp án' : 'Xem đáp án'}
+        </button>
+
+        <button
+          id="submitLessonBtn"
+          type="button"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm active:scale-[0.98] transition"
+        >
+          ${isSubmitted ? 'Chấm lại điểm' : 'Nộp bài & Chấm điểm'}
+        </button>
+      `;
+
+      // Nút Nộp bài & Chấm điểm
+      document.getElementById('submitLessonBtn').addEventListener('click', () => {
+        const stats = calculateLessonScore(lesson);
+        const doSubmit = () => {
+          state.submitted[lesson.id] = true;
+          state.showAllAns[lesson.id] = true;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast(`Đã chấm xong ${lesson.shortTitle}: ${stats.scale10.toFixed(2).replace('.', ',')} / 10 điểm!`);
+        };
+
+        if (!isSubmitted && stats.answeredCount < stats.totalItems) {
+          openConfirmModal(
+            'Bạn chưa làm hết các câu hỏi',
+            `Bạn mới hoàn thành ${stats.answeredCount}/${stats.totalItems} mục của ${lesson.shortTitle}. Bạn vẫn muốn nộp bài để chấm điểm và xem đáp án ngay chứ?`,
+            doSubmit
+          );
+        } else {
+          doSubmit();
+        }
+      });
+
+      // Nút Xem / Ẩn đáp án toàn bài
+      document.getElementById('toggleShowAllBtn').addEventListener('click', () => {
+        if (isSubmitted && showAll) {
+          state.submitted[lesson.id] = false;
+          state.showAllAns[lesson.id] = false;
+        } else {
+          state.showAllAns[lesson.id] = !showAll;
+        }
+        saveState();
+        renderApp();
+        showToast(state.showAllAns[lesson.id] ? 'Đã mở đáp án & lời giải toàn bài.' : 'Đã ẩn đáp án bài này.');
+      });
+
+      // Nút Làm lại bài hiện tại
+      document.getElementById('resetLessonBtn').addEventListener('click', () => {
+        openConfirmModal(
+          `Làm lại ${lesson.shortTitle}?`,
+          'Toàn bộ lựa chọn và kết quả của bài này sẽ được xóa để bạn luyện tập lại từ đầu.',
+          () => {
+            lesson.mcq.forEach((item) => {
+              delete state.answers[item.id];
+              delete state.revealedQ[item.id];
+            });
+            lesson.tf.forEach((q) => {
+              delete state.revealedQ[q.id];
+              q.items.forEach((sub) => {
+                delete state.answers[`${q.id}_${sub.key}`];
+              });
+            });
+            lesson.short.forEach((item) => {
+              delete state.answers[item.id];
+              delete state.revealedQ[item.id];
+            });
+            state.submitted[lesson.id] = false;
+            state.showAllAns[lesson.id] = false;
+            saveState();
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Đã làm mới ${lesson.shortTitle}.`);
+          }
+        );
+      });
+    }
+
+    function renderApp() {
+      const lesson = getCurrentLesson();
+      updateOverallProgress();
+      renderTabs();
+      renderLessonBanner(lesson);
+      if (lesson.type === 'theory') {
+        renderTheoryContent(lesson);
+      } else {
+        renderQuizContent(lesson);
+      }
+      renderLessonNavFooter(lesson);
+      renderBottomActionBar(lesson);
+    }
+
+
+    const THEME_KEY = 'toan11_sakura_theme';
+    function applyTheme(theme) {
+      const value = theme === 'night' ? 'night' : 'light';
+      document.body.dataset.theme = value;
+      try { localStorage.setItem(THEME_KEY, value); } catch (err) {}
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) {
+        btn.textContent = value === 'night' ? '☀ Light' : '☾ Night';
+        btn.setAttribute('aria-pressed', value === 'night' ? 'true' : 'false');
+        btn.title = value === 'night' ? 'Chuyển sang giao diện sáng Sakura' : 'Chuyển sang giao diện tối';
+      }
+    }
+
+    // Khởi tạo ứng dụng khi tải xong trang
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      let savedTheme = 'light';
+      try { savedTheme = localStorage.getItem(THEME_KEY) || 'light'; } catch (err) {}
+      applyTheme(savedTheme);
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        applyTheme(document.body.dataset.theme === 'night' ? 'light' : 'night');
+      });
+      renderApp();
+    });
+  </script>
+</body>
+</html>
